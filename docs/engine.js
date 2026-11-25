@@ -29,10 +29,233 @@
   // ------------------------------------------------------------------ storage
   const store = {
     get(k, d) { try { const v = localStorage.getItem('rl1:' + k); return v == null ? d : JSON.parse(v); } catch (e) { return d; } },
-    set(k, v) { try { localStorage.setItem('rl1:' + k, JSON.stringify(v)); } catch (e) { /* storage unavailable */ } },
+    set(k, v) {
+      try { localStorage.setItem('rl1:' + k, JSON.stringify(v)); } catch (e) { /* storage unavailable */ }
+      if (window.Sync) window.Sync.touched(k);
+    },
   };
   let solved = store.get('solved', {});
   let visited = store.get('visited', {});
+
+  // ------------------------------------------------------------------ sync (private GitHub Gist)
+  // Progress lives in localStorage under 'rl1:*'. With a GitHub token (scope "gist") it is
+  // mirrored to a private Gist so every device sees the same state. Sync settings use the
+  // prefix 'rl1sync:' and are never uploaded.
+  const Sync = (() => {
+    const FILE = 'info-lk-fortschritt.json';
+    const API = 'https://api.github.com';
+    const cfg = {
+      get(k) { try { return localStorage.getItem('rl1sync:' + k); } catch (e) { return null; } },
+      set(k, v) { try { if (v == null) localStorage.removeItem('rl1sync:' + k); else localStorage.setItem('rl1sync:' + k, v); } catch (e) { /* ignore */ } },
+    };
+    const MERGE_UNION = new Set(['solved', 'visited']);
+    let mtime = {};
+    try { mtime = JSON.parse(cfg.get('mtime') || '{}') || {}; } catch (e) { mtime = {}; }
+    let state = cfg.get('token') ? 'idle' : 'off';
+    let lastError = '';
+    let pushT = null;
+    let busy = null;
+    let dirty = false;
+    const listeners = new Set();
+    const setState = (s, err) => { state = s; lastError = err || ''; listeners.forEach((f) => f(s, lastError)); };
+
+    function localData() {
+      const data = {};
+      try {
+        for (let i = 0; i < localStorage.length; i++) {
+          const k = localStorage.key(i);
+          if (k && k.startsWith('rl1:')) { try { data[k.slice(4)] = JSON.parse(localStorage.getItem(k)); } catch (e) { /* skip */ } }
+        }
+      } catch (e) { /* storage unavailable */ }
+      return data;
+    }
+
+    // merge(local, remote): union for solved/visited, newest wins for everything else
+    function merge(lData, lTime, rData, rTime) {
+      const out = {}; const t = {};
+      const keys = new Set([...Object.keys(lData), ...Object.keys(rData)]);
+      keys.forEach((k) => {
+        const lt = lTime[k] || 0; const rt = rTime[k] || 0;
+        const inL = k in lData; const inR = k in rData;
+        if (MERGE_UNION.has(k) && inL && inR) {
+          out[k] = Object.assign({}, rData[k], lData[k]);
+          Object.keys(out[k]).forEach((x) => { out[k][x] = !!(lData[k][x] || rData[k][x]); });
+          t[k] = Math.max(lt, rt);
+        } else if (inL && (!inR || lt >= rt)) { out[k] = lData[k]; t[k] = lt; }
+        else { out[k] = rData[k]; t[k] = rt; }
+      });
+      return { data: out, mtime: t };
+    }
+
+    async function gh(path, opts) {
+      const token = cfg.get('token');
+      const r = await fetch(API + path, Object.assign({}, opts, {
+        headers: Object.assign({ Accept: 'application/vnd.github+json', Authorization: 'Bearer ' + token, 'X-GitHub-Api-Version': '2022-11-28' }, (opts && opts.body) ? { 'Content-Type': 'application/json' } : {}),
+      }));
+      if (r.status === 401) throw new Error('Token ungültig oder abgelaufen');
+      if (r.status === 403 || r.status === 404) { const e = new Error(r.status === 404 ? 'Nicht gefunden' : 'Kein Zugriff (hat der Token das Recht „gist“?)'); e.status = r.status; throw e; }
+      if (!r.ok) throw new Error('GitHub antwortet mit Fehler ' + r.status);
+      return r.status === 204 ? null : r.json();
+    }
+
+    async function findGist() {
+      let id = cfg.get('gist');
+      if (id) return id;
+      for (let page = 1; page <= 10; page++) {
+        const list = await gh('/gists?per_page=100&page=' + page);
+        const hit = list.find((g) => g.files && g.files[FILE]);
+        if (hit) { cfg.set('gist', hit.id); return hit.id; }
+        if (list.length < 100) break;
+      }
+      return null;
+    }
+
+    async function readRemote(id) {
+      const g = await gh('/gists/' + id);
+      const f = g.files && g.files[FILE];
+      if (!f) return { data: {}, mtime: {} };
+      let text = f.content;
+      if (f.truncated && f.raw_url) text = await (await fetch(f.raw_url)).text();
+      try { const j = JSON.parse(text || '{}'); return { data: j.data || {}, mtime: j.mtime || {} }; } catch (e) { return { data: {}, mtime: {} }; }
+    }
+
+    function payload(m) { return JSON.stringify({ files: { [FILE]: { content: JSON.stringify({ v: 1, saved: new Date().toISOString(), data: m.data, mtime: m.mtime }, null, 1) } } }); }
+
+    function applyLocal(m) {
+      try {
+        Object.keys(m.data).forEach((k) => localStorage.setItem('rl1:' + k, JSON.stringify(m.data[k])));
+      } catch (e) { /* storage unavailable */ }
+      mtime = m.mtime; cfg.set('mtime', JSON.stringify(mtime));
+    }
+
+    // full round trip: pull, merge, write back locally and remotely
+    function run() {
+      if (!cfg.get('token')) return Promise.resolve(false);
+      if (busy) { dirty = true; return busy; }
+      busy = (async () => {
+        setState('syncing');
+        const before = JSON.stringify(localData());
+        let id = await findGist();
+        let changedLocal = false;
+        if (!id) {
+          const g = await gh('/gists', { method: 'POST', body: JSON.stringify(Object.assign(JSON.parse(payload({ data: localData(), mtime })), { public: false, description: 'Fortschritt: Informatik-Lernkurs Rekursion & Listen' })) });
+          cfg.set('gist', g.id);
+        } else {
+          let remote;
+          try { remote = await readRemote(id); } catch (e) { if (e.status === 404) { cfg.set('gist', null); busy = null; return run(); } throw e; }
+          const m = merge(localData(), mtime, remote.data, remote.mtime);
+          applyLocal(m);
+          changedLocal = JSON.stringify(localData()) !== before;
+          if (JSON.stringify(m.data) !== JSON.stringify(remote.data) || JSON.stringify(m.mtime) !== JSON.stringify(remote.mtime)) {
+            await gh('/gists/' + id, { method: 'PATCH', body: payload(m) });
+          }
+        }
+        cfg.set('last', String(Date.now()));
+        setState('ok');
+        if (changedLocal) reloadFromStore();
+        return changedLocal;
+      })().catch((e) => { console.error(e); setState('error', e.message); return false; })
+        .finally(() => { busy = null; if (dirty) { dirty = false; schedule(1500); } });
+      return busy;
+    }
+
+    function schedule(ms) {
+      if (!cfg.get('token')) return;
+      clearTimeout(pushT);
+      pushT = setTimeout(run, ms);
+    }
+
+    function touched(k) {
+      mtime[k] = Date.now();
+      cfg.set('mtime', JSON.stringify(mtime));
+      schedule(k.startsWith('draft:') ? 5000 : 1500);
+    }
+
+    function reloadFromStore() {
+      solved = store.get('solved', {});
+      visited = store.get('visited', {});
+      // do not throw away what is on screen while someone is typing
+      if (document.activeElement && document.activeElement.closest && document.activeElement.closest('.CodeMirror, textarea, input')) { updateProgress(); toast('Fortschritt von einem anderen Gerät übernommen'); return; }
+      renderSidebar();
+      route();
+      toast('Fortschritt von einem anderen Gerät übernommen');
+    }
+
+    async function connect(token) {
+      cfg.set('token', token.trim());
+      cfg.set('gist', null);
+      // first contact: local keys without a timestamp count as old, so a newer cloud copy wins
+      const ok = await run();
+      return state === 'ok' || ok;
+    }
+
+    function disconnect() { ['token', 'gist', 'last'].forEach((k) => cfg.set(k, null)); clearTimeout(pushT); setState('off'); }
+
+    return {
+      touched, run, connect, disconnect, merge,
+      on(f) { listeners.add(f); f(state, lastError); return () => listeners.delete(f); },
+      get state() { return state; },
+      get error() { return lastError; },
+      get connected() { return !!cfg.get('token'); },
+      get lastSync() { const v = cfg.get('last'); return v ? new Date(+v) : null; },
+    };
+  })();
+  window.Sync = Sync;
+
+  function openSyncDialog() {
+    const old = $('#sync-dlg');
+    if (old) old.remove();
+    const back = el('div', { id: 'sync-dlg', class: 'sync-back', role: 'dialog', 'aria-modal': 'true', 'aria-labelledby': 'sync-h' });
+    const box = el('div', { class: 'sync-box' });
+    back.append(box);
+    const close = () => { back.remove(); off(); };
+    back.addEventListener('click', (e) => { if (e.target === back) close(); });
+    const status = el('p', { class: 'sync-status' });
+    const off = Sync.on((s, err) => {
+      const last = Sync.lastSync;
+      status.dataset.state = s;
+      status.textContent = {
+        off: 'Nicht verbunden. Dein Fortschritt ist nur in diesem Browser gespeichert.',
+        idle: 'Verbunden.',
+        syncing: 'Synchronisiere …',
+        ok: 'Synchronisiert' + (last ? ' um ' + last.toLocaleTimeString('de-DE', { hour: '2-digit', minute: '2-digit' }) : '') + '.',
+        error: 'Fehler: ' + err,
+      }[s];
+    });
+    box.append(el('h3', { id: 'sync-h' }, 'Fortschritt synchronisieren'), status);
+    if (!Sync.connected) {
+      const input = el('input', { type: 'password', class: 'sync-input', placeholder: 'ghp_…', autocomplete: 'off', autocapitalize: 'off', spellcheck: 'false', 'aria-label': 'GitHub-Token' });
+      const go = el('button', { class: 'btn primary' }, 'Verbinden');
+      go.addEventListener('click', async () => {
+        if (!input.value.trim()) { input.focus(); return; }
+        go.disabled = true;
+        const ok = await Sync.connect(input.value);
+        go.disabled = false;
+        if (ok) { close(); toast('Sync ist an. Auf jedem Gerät einmal denselben Token eintragen.'); } else { const msg = Sync.error || 'Verbindung fehlgeschlagen'; Sync.disconnect(); status.dataset.state = 'error'; status.textContent = 'Fehler: ' + msg; }
+      });
+      box.append(
+        el('p', null, 'Dein Fortschritt (gelöste Blöcke, dein Code, die zuletzt geöffnete Lektion) wird in einem privaten Gist in deinem GitHub-Konto gespeichert. So siehst du auf jedem Gerät denselben Stand.'),
+        el('ol', { class: 'sync-steps' },
+          el('li', null, el('a', { href: 'https://github.com/settings/tokens/new?scopes=gist&description=Info-LK-Kurs%20Sync', target: '_blank', rel: 'noopener' }, 'Token auf GitHub erstellen'), ' (nur das Häkchen „gist“ ist gesetzt). Bei „Expiration“ am besten „No expiration“ oder ein langes Datum wählen.'),
+          el('li', null, 'Den Token (beginnt mit ', el('code', null, 'ghp_'), ') kopieren und hier einfügen.'),
+          el('li', null, 'Auf dem iPad und den anderen Geräten denselben Token eintragen.')),
+        input,
+        el('p', { class: 'sync-note' }, 'Der Token bleibt nur in diesem Browser gespeichert und kann nichts außer deinen Gists lesen oder ändern.'),
+        el('div', { class: 'btn-row' }, go, closeBtn()));
+    } else {
+      const now = el('button', { class: 'btn primary' }, 'Jetzt synchronisieren');
+      now.addEventListener('click', () => Sync.run());
+      const dis = el('button', { class: 'btn' }, 'Trennen');
+      dis.addEventListener('click', () => { Sync.disconnect(); close(); toast('Sync auf diesem Gerät getrennt. Dein Fortschritt bleibt hier gespeichert.'); });
+      box.append(
+        el('p', null, 'Dein Fortschritt wird automatisch gespeichert, sobald du etwas löst oder Code schreibst, und beim Öffnen der Seite abgeglichen.'),
+        el('div', { class: 'btn-row' }, now, dis, closeBtn()));
+    }
+    function closeBtn() { const b = el('button', { class: 'btn' }, 'Schließen'); b.addEventListener('click', close); return b; }
+    document.body.append(back);
+    const first = $('input, .btn.primary', box);
+    if (first) first.focus();
+  }
 
   function toast(msg) {
     const t = el('div', { class: 'toast', role: 'status' }, msg);
@@ -668,6 +891,18 @@
     document.addEventListener('click', (e) => {
       if (document.body.classList.contains('nav-open') && !e.target.closest('#sidebar')) document.body.classList.remove('nav-open');
     });
+    const sChip = $('#sync-chip');
+    if (sChip) {
+      sChip.addEventListener('click', openSyncDialog);
+      Sync.on((s) => {
+        sChip.dataset.state = s;
+        $('.t', sChip).textContent = { off: 'Sync aus', idle: 'Sync', syncing: 'Sync …', ok: 'Synchronisiert', error: 'Sync-Fehler' }[s];
+      });
+    }
+    // pull when the page opens or comes back to the front (e.g. switching to the iPad), push when it is left
+    if (Sync.connected) Sync.run();
+    document.addEventListener('visibilitychange', () => { if (Sync.connected) Sync.run(); });
+    window.addEventListener('online', () => { if (Sync.connected) Sync.run(); });
     const chip = $('#py-chip');
     Py.on((s) => {
       chip.dataset.state = s;
