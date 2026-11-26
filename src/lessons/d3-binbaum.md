@@ -1777,6 +1777,132 @@ def _():
 Bei `z == z1` ist m2 ein Inorder-Durchlauf, deshalb ist die Liste sortiert. In den anderen Fällen wird nur ein Teilbaum betreten, weil die Ordnung garantiert, dass im anderen kein passender Name stehen kann.
 :::
 
+<!-- add-d3-py -->
+## [python] Ein Baum ohne Kompositum (Klausur einer anderen Schule)
+
+Nicht jede Klausuraufgabe verwendet das Kompositum. In der Beispielklausur einer anderen Schule hat jedes MITGLIED selbst einen linken und rechten Nachfolger (0..1), und leere Plätze sind `None`. Dann muss jede Methode prüfen, ob ein Nachfolger existiert, und **baumTiefeGeben** zählt dort die **Ebenen** (leerer Baum 0, nur die Wurzel 1).
+
+:::exercise id=d3-verein title="Vereinsbaum ohne Kompositum: Einfügen und baumTiefeGeben" level=2
+Ergänze `EinfuegenAbHier(m)` und `EbenenAbHierGeben()` in `Mitglied` sowie `Einfuegen(m)` und `baumTiefeGeben()` im `Vereinsbaum`. Der Baum ist alphabetisch nach Namen geordnet; ein vorhandener Name wird nicht noch einmal eingefügt.
+--- starter
+class Mitglied:
+    def __init__(self, nameNeu):
+        self.name = nameNeu
+        self.linkerNachfolger = None
+        self.rechterNachfolger = None
+
+    def EinfuegenAbHier(self, m):
+        pass
+
+    def EbenenAbHierGeben(self):
+        pass
+
+
+class Vereinsbaum:
+    def __init__(self):
+        self.wurzel = None
+
+    def Einfuegen(self, m):
+        pass
+
+    def baumTiefeGeben(self):
+        pass
+
+
+v = Vereinsbaum()
+for n in ["Fanny", "Clara", "Ana", "Birte", "Dani", "Emma", "Ina", "Gill", "Hanna", "Jani", "Katta"]:
+    v.Einfuegen(Mitglied(n))
+print(v.baumTiefeGeben())
+--- solution
+class Mitglied:
+    def __init__(self, nameNeu):
+        self.name = nameNeu
+        self.linkerNachfolger = None
+        self.rechterNachfolger = None
+
+    def EinfuegenAbHier(self, m):
+        if m.name == self.name:
+            return
+        if m.name < self.name:
+            if self.linkerNachfolger is None:
+                self.linkerNachfolger = m
+            else:
+                self.linkerNachfolger.EinfuegenAbHier(m)
+        else:
+            if self.rechterNachfolger is None:
+                self.rechterNachfolger = m
+            else:
+                self.rechterNachfolger.EinfuegenAbHier(m)
+
+    def EbenenAbHierGeben(self):
+        links = 0
+        rechts = 0
+        if self.linkerNachfolger is not None:
+            links = self.linkerNachfolger.EbenenAbHierGeben()
+        if self.rechterNachfolger is not None:
+            rechts = self.rechterNachfolger.EbenenAbHierGeben()
+        return 1 + max(links, rechts)
+
+
+class Vereinsbaum:
+    def __init__(self):
+        self.wurzel = None
+
+    def Einfuegen(self, m):
+        if self.wurzel is None:
+            self.wurzel = m
+        else:
+            self.wurzel.EinfuegenAbHier(m)
+
+    def baumTiefeGeben(self):
+        if self.wurzel is None:
+            return 0
+        return self.wurzel.EbenenAbHierGeben()
+
+
+v = Vereinsbaum()
+for n in ["Fanny", "Clara", "Ana", "Birte", "Dani", "Emma", "Ina", "Gill", "Hanna", "Jani", "Katta"]:
+    v.Einfuegen(Mitglied(n))
+print(v.baumTiefeGeben())
+--- tests
+HOCKEY = ["Fanny", "Clara", "Ana", "Birte", "Dani", "Emma", "Ina", "Gill", "Hanna", "Jani", "Katta"]
+
+def form(m):
+    return None if m is None else (m.name, form(m.linkerNachfolger), form(m.rechterNachfolger))
+
+def verein(namen):
+    v = Vereinsbaum()
+    for n in namen:
+        v.Einfuegen(Mitglied(n))
+    return v
+
+@test("Hockeyteam: optimaler Baum mit 4 Ebenen")
+def _():
+    v = verein(HOCKEY)
+    eq(form(v.wurzel)[0], "Fanny", "Wurzel")
+    eq(form(v.wurzel)[1][0], "Clara", "linker Nachfolger der Wurzel")
+    eq(v.baumTiefeGeben(), 4, "Anzahl der Ebenen")
+
+@test("Nach Carolin, Brunhilde, Beatrix, Ariane: 6 Ebenen")
+def _():
+    v = verein(HOCKEY + ["Carolin", "Brunhilde", "Beatrix", "Ariane"])
+    eq(v.baumTiefeGeben(), 6, "Anzahl der Ebenen")
+    b = v.wurzel.linkerNachfolger.linkerNachfolger.rechterNachfolger
+    eq(form(b), ("Birte", ("Beatrix", ("Ariane", None, None), None), ("Carolin", ("Brunhilde", None, None), None)), "Teilbaum unter Birte")
+
+@test("Leerer Baum 0, eine Wurzel 1, doppelte Namen")
+def _():
+    eq(Vereinsbaum().baumTiefeGeben(), 0, "leer")
+    eq(verein(["Ida"]).baumTiefeGeben(), 1, "nur die Wurzel")
+    eq(verein(["Ida", "Ida", "Ida"]).baumTiefeGeben(), 1, "doppelter Name wird nicht eingefügt")
+--- hint
+Ohne Kompositum: Vor jedem Weitergeben prüfen, ob `self.linkerNachfolger` (bzw. rechts) `None` ist. Wenn ja, hängt man das neue Mitglied dort an.
+--- hint
+`EbenenAbHierGeben`: Für einen fehlenden Nachfolger zählt 0, sonst seine Ebenen; das Ergebnis ist 1 + das Maximum.
+--- explain
+Vergleich mit dem Kompositum: Die Logik ist dieselbe, aber jede Methode braucht zwei zusätzliche `None`-Abfragen, und der leere Baum ist im Vereinsbaum ein Sonderfall. Achte in Klausuren darauf, ob nach Höhe (Kanten) oder nach der Anzahl der Ebenen gefragt ist.
+:::
+
 ## [exam] Klausurtraining
 
 ::::exam title="Klassendiagramm" points=5
@@ -1871,4 +1997,65 @@ Siehe Logik-Abschnitt „Kinoverwaltung Teil 2“. Punkte gibt es für: Vergleic
 Ein Wörterbuch (Kompositum) enthält 6 Wörter. Wie viele Objekte gehören zur Struktur, wenn man BINBAUM, Knoten, Abschlüsse und Wörterbucheinträge zählt? Wie viele Objekte werden bei einem weiteren Aufruf von Einfügen (neues Wort) erzeugt, und wie viele fallen weg?
 --- solution
 1 BINBAUM + 6 KNOTEN + 6 WÖRTERBUCHEINTRÄGE + 7 ABSCHLÜSSE (Knoten + 1) = **20 Objekte**. Einfügen erzeugt 1 KNOTEN und 2 ABSCHLÜSSE (der Wörterbucheintrag wird vom Aufrufer erzeugt); ein Abschluss fällt weg. Danach: 1 + 7 + 7 + 8 = 23.
+:::
+
+<!-- add-d3-exam -->
+::::exam title="Vereinsverwaltung (Beispielklausur einer anderen Schule)" points=9 kind=N
+Ein Hockeyverein verwaltet seine Mitglieder in einem alphabetisch geordneten Binärbaum.
+
+a) Zeichne einen Baum mit möglichst wenigen Ebenen für Ana, Birte, Clara, Dani, Emma, Fanny, Gill, Hanna, Ina, Jani, Katta und beschreibe das Verfahren. (5 P)
+b) Füge danach Carolin, Brunhilde, Beatrix und Ariane in dieser Reihenfolge ein. (2 P)
+c) Wie viele Ebenen braucht ein Baum für 68 Teilnehmer mindestens? (2 P)
+--- solution
+a) Mitte zuerst: Fanny (6. von 11) wird Wurzel; dann rekursiv die Mitte jeder Hälfte (Clara links, Ina rechts) und so weiter:
+:::diagram bintree
+Fanny(Clara(Ana(,Birte),Dani(,Emma)),Ina(Gill(,Hanna),Jani(,Katta)))
+:::
+4 Ebenen (Höhe 3). Verfahren: Namen sortieren, die Mitte zur Wurzel machen, mit der linken und der rechten Hälfte rekursiv genauso verfahren.
+b)
+:::diagram bintree
+Fanny(Clara(Ana(,Birte(Beatrix(Ariane,),Carolin(Brunhilde,))),Dani(,Emma)),Ina(Gill(,Hanna),Jani(,Katta)))
+:::
+Jetzt 6 Ebenen (Höhe 5).
+c) 2⁶ − 1 = 63 < 68 ≤ 127 = 2⁷ − 1, also **7 Ebenen** (Höhe 6).
+::::
+
+:::exam title="HöheGeben mit Parameter (Vorlage der Lehrkraft)" points=3 kind=S
+In der Nutzerverwaltung hat `HöheGeben(aktTiefe)` einen Parameter. Gib die Methode für KNOTEN und ABSCHLUSS in Pseudocode an, sodass `wurzel.HöheGeben(0)` die Höhe liefert (einzelner Knoten 0, leerer Baum −1).
+--- solution
+```pseudo
+// KNOTEN
+methode GANZZAHL HöheGeben(aktTiefe)
+  return max(linkerNf.HöheGeben(aktTiefe + 1), rechterNf.HöheGeben(aktTiefe + 1))
+endemethode
+
+// ABSCHLUSS
+methode GANZZAHL HöheGeben(aktTiefe)
+  return aktTiefe - 1
+endemethode
+```
+Ein Abschluss unter einem Knoten der Tiefe t erhält t + 1 und liefert t, also die Tiefe seines Vorgängers (1 P je Methode, 1 P für die Kontrolle: einzelner Knoten → 0, leerer Baum → −1).
+:::
+
+:::exam title="TiefeGeben mit Parameter" points=3 kind=S
+Gib `TiefeGeben(s, tiefe)` für KNOTEN und ABSCHLUSS in Pseudocode an; Aufruf `wurzel.TiefeGeben(s, 0)`, nicht gefunden → −1.
+--- solution
+```pseudo
+// KNOTEN
+methode GANZZAHL TiefeGeben(s, tiefe)
+  falls daten.SchlüsselIstGleich(s) dann
+    return tiefe
+  endefalls
+  falls daten.SchlüsselIstGrößerAls(s) dann
+    return linkerNf.TiefeGeben(s, tiefe + 1)
+  endefalls
+  return rechterNf.TiefeGeben(s, tiefe + 1)
+endemethode
+
+// ABSCHLUSS
+methode GANZZAHL TiefeGeben(s, tiefe)
+  return -1
+endemethode
+```
+Mit dem Parameter muss niemand zu −1 etwas addieren: Das Ergebnis wird nur durchgereicht (endrekursiv) (je Methode 1 P, Durchreichen 1 P).
 :::

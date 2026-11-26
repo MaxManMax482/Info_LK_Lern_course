@@ -237,6 +237,20 @@ Eine Liste enthält Andi und Bert. Welche Objekte führen ihre Methode `LängeGe
 Jeder Knoten gibt die Frage weiter, also wird der ABSCHLUSS erreicht und antwortet 0 (Rekursionsende). Berts Knoten gibt 0 + 1 = 1 zurück, Andis Knoten 1 + 1 = 2.
 :::
 
+<!-- add-c4-why -->
+## [logic] Warum das alles? (Zusammenfassung für die Klausur)
+
+Deine Lehrkraft legt bei den Listen den Schwerpunkt auf das **Warum**. Die Entwicklung in Kapitel II in vier Schritten:
+
+| Schritt | Problem davor | Lösung |
+|---|---|---|
+| Warteschlange (C1) | ein Feld hat feste Größe, Lücken, Verschieben | Kette von Knoten mit `anfang` und `ende` |
+| Trennung von Struktur und Daten (C2) | KNOTEN enthält die Patientendaten selbst; für Handballspiele müsste man alles neu schreiben | KNOTEN verweist auf ein abstraktes DATENELEMENT, PATIENT oder HANDBALLSPIEL erben davon |
+| Einfach verkettete Liste (C3) | `ende` muss bei jeder Änderung nachgeführt werden | rekursive Methoden; das Ende holt man sich bei Bedarf über die Rekursion |
+| Kompositum (C4) | jede Methode prüft „gibt es einen Nachfolger?“ | ABSCHLUSS statt `nichts`; er beendet die Rekursion mit „nichts tun“ oder einem neutralen Wert |
+
+Im Unterricht stand im KNOTEN meistens direkt ein PATIENT. Gemeint ist immer, dass dazwischen die abstrakte Klasse DATENELEMENT steht (siehe [E3](#e3)).
+
 ## [bridge] Vom Klassendiagramm zu Python
 
 :::bridge title="Abstraktes LISTENELEMENT, KNOTEN und ABSCHLUSS"
@@ -1683,4 +1697,39 @@ Erkläre zwei Vorteile des Kompositums gegenüber der Liste aus C3 (Ende mit nic
 - **Leicht erweiterbar**: Eine neue Methode heißt eine kurze Methode pro Klasse; die Struktur bleibt dieselbe.
 
 `NachfolgerGeben()` gibt `selbst` zurück: `AnfangEntfernen()` setzt `anfang = anfang.NachfolgerGeben()`. Bei einer leeren Liste ist `anfang` der ABSCHLUSS; er gibt sich selbst zurück, die Liste bleibt also ohne Prüfung eine gültige leere Liste (anfang = ABSCHLUSS).
+:::
+
+<!-- add-c4-exam -->
+:::exam title="EndeEntfernen in Pseudocode" points=4 kind=S
+`EndeEntfernen()` der LISTE entfernt das letzte Element und gibt dessen Daten zurück (leere Liste: nichts). Gib die nötigen Methoden für LISTE, KNOTEN und ABSCHLUSS in Pseudocode an.
+--- solution
+```pseudo
+// LISTE
+methode DATENELEMENT EndeEntfernen()
+  d = anfang.LetzterGeben(nichts)
+  anfang = anfang.EndeEntfernen()
+  return d
+endemethode
+
+// KNOTEN
+methode DATENELEMENT LetzterGeben(bisher)
+  return nachfolger.LetzterGeben(daten)
+endemethode
+methode LISTENELEMENT EndeEntfernen()
+  falls nachfolger ist ABSCHLUSS dann
+    return nachfolger
+  endefalls
+  nachfolger = nachfolger.EndeEntfernen()
+  return selbst
+endemethode
+
+// ABSCHLUSS
+methode DATENELEMENT LetzterGeben(bisher)
+  return bisher
+endemethode
+methode LISTENELEMENT EndeEntfernen()
+  return selbst
+endemethode
+```
+Letzte Daten ermitteln (1 P), letzter Knoten fällt durch Rückgabe seines Nachfolgers heraus (1 P), alle anderen geben sich selbst zurück (1 P), Sonderfall leere Liste (1 P). Lösungen mit einer Abfrage `IstLetzter()` sind ebenfalls richtig.
 :::

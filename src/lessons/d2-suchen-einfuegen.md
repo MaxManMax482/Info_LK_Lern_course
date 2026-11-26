@@ -1093,3 +1093,36 @@ Ein Programm fügt 10 000 Kundennummern in aufsteigender Reihenfolge in einen le
 --- solution
 Jede neue Nummer ist größer als alle vorhandenen und wird rechter Nachfolger des bisher größten Knotens: Der Baum **entartet** zu einer Liste mit **10 000 Ebenen**; eine Suche braucht bis zu 10 000 Vergleiche. Optimal aufgebaut reichen **14 Ebenen** (2¹³ − 1 = 8191 < 10 000 ≤ 16 383 = 2¹⁴ − 1), also höchstens 14 Vergleiche.
 :::
+
+<!-- add-d2-exam -->
+::::exam title="Suchweg angeben" points=2 kind=N
+Gib im Baum für die Suche nach 36 und nach 60 jeweils die besuchten Knoten und das Ergebnis an.
+:::diagram bintree
+50(30(20,40(35,)),70(60,80))
+:::
+--- solution
+36: 50 → 30 → 40 → 35 → leerer rechter Teilbaum: nicht gefunden (36 < 50 links, > 30 rechts, < 40 links, > 35 rechts). 60: 50 → 70 → 60, gefunden (je 1 P).
+::::
+
+:::exam title="Suchen im Binärbaum in Pseudocode" points=4 kind=S:3,N:1
+Gib `Suchen(s)` für KNOTEN und ABSCHLUSS eines geordneten Binärbaums mit Kompositum in Pseudocode an und begründe, wie viele Knoten höchstens verglichen werden.
+--- solution
+```pseudo
+// KNOTEN
+methode DATENELEMENT Suchen(s)
+  falls daten.SchlüsselIstGleich(s) dann
+    return daten
+  endefalls
+  falls daten.SchlüsselIstGrößerAls(s) dann
+    return linkerNf.Suchen(s)
+  endefalls
+  return rechterNf.Suchen(s)
+endemethode
+
+// ABSCHLUSS
+methode DATENELEMENT Suchen(s)
+  return nichts
+endemethode
+```
+(3 P.) Auf jeder Ebene wird höchstens ein Knoten verglichen, also höchstens Höhe + 1 Knoten; bei einem ausgeglichenen Baum mit n Knoten etwa log₂(n) (1 P).
+:::

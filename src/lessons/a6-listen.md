@@ -465,6 +465,85 @@ def _():
 Diese drei Funktionen sind genau das, was die Klasse `GraphMatrix` deines Kurses in `KnotenEinfuegen`, `KanteEinfuegen` und der Nachbarschleife von `KnotenBesuchen` tut.
 :::
 
+<!-- add-a6-py -->
+## [python] Ein Feld mit Plätzen (12_I_0_Aufgabe_2)
+
+:::exercise id=a6-camp title="Burning Man: freie Nachbarplätze (Abitur 2021)" level=2
+Ein Camp hat ein Feld `besucher`; der Index ist die Platznummer, `None` heißt frei. Schreibe `nachbarplaetzeVerfuegbar(n)`: `True`, wenn es mindestens `n` **nebeneinanderliegende** freie Plätze gibt, sonst `False`.
+--- starter
+class Camp:
+    def __init__(self, plaetze):
+        self.besucher = [None] * plaetze
+
+    def PlatzBelegen(self, nummer, name):
+        self.besucher[nummer] = name
+
+    def nachbarplaetzeVerfuegbar(self, n):
+        pass
+
+
+c = Camp(8)
+c.PlatzBelegen(1, "Ann")
+c.PlatzBelegen(5, "Ben")
+print(c.nachbarplaetzeVerfuegbar(3), c.nachbarplaetzeVerfuegbar(4))
+--- solution
+class Camp:
+    def __init__(self, plaetze):
+        self.besucher = [None] * plaetze
+
+    def PlatzBelegen(self, nummer, name):
+        self.besucher[nummer] = name
+
+    def nachbarplaetzeVerfuegbar(self, n):
+        zaehler = 0
+        for platz in self.besucher:
+            if platz is None:
+                zaehler = zaehler + 1
+                if zaehler >= n:
+                    return True
+            else:
+                zaehler = 0
+        return False
+
+
+c = Camp(8)
+c.PlatzBelegen(1, "Ann")
+c.PlatzBelegen(5, "Ben")
+print(c.nachbarplaetzeVerfuegbar(3), c.nachbarplaetzeVerfuegbar(4))
+--- tests
+def camp(n, belegt):
+    c = Camp(n)
+    for i in belegt:
+        c.PlatzBelegen(i, "X")
+    return c
+
+@test("Beispiel: 8 Plätze, belegt 1 und 5")
+def _():
+    c = camp(8, [1, 5])
+    eq(c.nachbarplaetzeVerfuegbar(3), True, "3 nebeneinander (Plätze 2, 3, 4)")
+    eq(c.nachbarplaetzeVerfuegbar(4), False, "4 nebeneinander")
+    eq(c.nachbarplaetzeVerfuegbar(1), True, "1 Platz")
+
+@test("Ränder und volles Camp")
+def _():
+    eq(camp(5, [0, 1]).nachbarplaetzeVerfuegbar(3), True, "die letzten drei Plätze")
+    eq(camp(5, []).nachbarplaetzeVerfuegbar(5), True, "ganzes leeres Camp")
+    eq(camp(5, []).nachbarplaetzeVerfuegbar(6), False, "mehr als Plätze")
+    eq(camp(3, [0, 1, 2]).nachbarplaetzeVerfuegbar(1), False, "volles Camp")
+
+@test("Zähler wird nach einem belegten Platz zurückgesetzt")
+def _():
+    eq(camp(6, [2]).nachbarplaetzeVerfuegbar(3), True, "Plätze 3, 4, 5")
+    eq(camp(6, [2, 4]).nachbarplaetzeVerfuegbar(2), True, "Plätze 0, 1")
+    eq(camp(6, [1, 4]).nachbarplaetzeVerfuegbar(3), False, "höchstens zwei nebeneinander")
+--- hint
+Lauf einmal durch das Feld und zähle die freien Plätze, die direkt hintereinander kommen.
+--- hint
+Bei einem belegten Platz beginnt die Zählung wieder bei 0. Sobald der Zähler `n` erreicht, kannst du sofort `True` zurückgeben.
+--- explain
+Ein einziger Durchlauf genügt, weil der Zähler immer die Länge der aktuellen Lücke enthält. Das Feld passt hier, weil die Zahl der Plätze fest ist und man über die Platznummer direkt zugreifen will.
+:::
+
 ## [exam] Klausurtraining
 
 :::exam title="Listen von Hand" points=5
@@ -496,4 +575,33 @@ Schreib die Adjazenzmatrix des Graphen mit den Knoten P, Q, R, S und den ungeric
 | **S** | 1 | – | 4 | – |
 
 Die Matrix ist symmetrisch, weil der Graph ungerichtet ist.
+:::
+
+<!-- add-a6-exam -->
+:::exam title="Burning Man: warum ein Feld? (Abitur 2021)" points=2 kind=N
+Die Klasse CAMP speichert ihre Besucher in einem Feld `besucher`; die Länge entspricht der Anzahl der Plätze, der Index der Platznummer. Nenne zwei Kriterien, die zur Wahl eines Felds geführt haben könnten.
+--- solution
+Die Anzahl der Plätze eines Camps ist fest und von Anfang an bekannt (1 P). Über die Platznummer kann direkt auf einen Platz zugegriffen werden; die Position eines Besuchers hat eine Bedeutung, und es dürfen Lücken bestehen (1 P).
+:::
+
+:::exam title="nachbarplaetzeVerfuegbar in Pseudocode (Abitur 2021)" points=4 kind=S
+Gib die Methode `nachbarplaetzeVerfuegbar(n)` der Klasse CAMP in Pseudocode an. Sie liefert wahr, wenn es mindestens n nebeneinanderliegende freie Plätze gibt.
+--- solution
+```pseudo
+methode WAHRHEITSWERT nachbarplaetzeVerfuegbar(n)
+  zähler = 0
+  für i von 0 bis besucher.länge - 1
+    falls besucher[i] == nichts dann
+      zähler = zähler + 1
+      falls zähler >= n dann
+        return wahr
+      endefalls
+    sonst
+      zähler = 0
+    endefalls
+  endefür
+  return falsch
+endemethode
+```
+Schleife über alle Plätze (1 P), Zählen freier Plätze (1 P), Zurücksetzen bei belegtem Platz (1 P), rechtzeitiges bzw. abschließendes Ergebnis (1 P).
 :::

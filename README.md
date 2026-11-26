@@ -1,21 +1,26 @@
-# Rekursion & Listen
+# Rekursion, Listen & Bäume
 
 An interactive course for Informatik Q12 (Bavarian Gymnasium, Kurs 2INF1). It covers
-**Python from zero**, **Rekursion** (topic I), **Listen and Stapel** (topic II) and
-**Bäume** (topic III), and ends with exam preparation. Every topic is first explained as pure logic, then connected line
+**Python from zero**, **Rekursion** (topic I), **Listen and Stapel** (topic II),
+**Bäume** including traversals and data compression (topic III) and **Softwareentwicklung**
+(topic VII: Wasserfall and agile methods, testing and prototyping, design patterns), and ends
+with exam preparation: three mock exams, application tasks and two projects built from scratch. Every topic is first explained as pure logic, then connected line
 by line to its Python implementation, and then practised in Python blocks that check
 your code automatically. The course text is in German.
 
 ![Course overview](assets/screenshot-home.png)
 
-- **26 lessons** in six parts
-- **128 Python blocks** with automatic checks, hints and model solutions
-- **29 quizzes**, **105 exam tasks** with model solutions, and two full mock exams
-- **29 interactive visualisations**: call stack, Türme von Hanoi, Levy-C-Kurve,
+- **33 lessons** in seven parts
+- **158 Python blocks** with automatic checks, hints and model solutions
+- **35 quizzes**, **206 exam tasks** with model solutions, and three full mock exams;
+  new exam tasks are tagged *Text*, *Python* or *Pseudocode*, and tasks the teacher
+  excluded from the first exam are marked *Vertiefung*
+- **33 interactive visualisations**: call stack, Türme von Hanoi, Levy-C-Kurve,
   Damenproblem, Rucksackproblem, Sudoku, Tiefensuche/Breitensuche, all paths and
   Handlungsreisender, labyrinth, queue and list operations, stack operations,
-  Cheese-Champions, the guessing game, and inserting, searching and traversing in
-  ordered binary trees
+  Cheese-Champions, the guessing game, inserting, searching and traversing in
+  ordered binary trees, building a quadtree step by step, a quadtree trainer with
+  random pixel images, and building a Huffman tree
 - **Step-by-step tracer** for Python code that shows frames, objects and references
   as arrows
 - **Logic ↔ Python bridges**: pseudocode and Python side by side, row by row
@@ -29,8 +34,9 @@ your code automatically. The course text is in German.
 | **A Python von null** | A1 Programme, Werte und Rechnen · A2 Variablen · A3 Entscheidungen mit if, elif, else · A4 Wiederholungen mit while und for · A5 Funktionen, Parameter und Rückgabewerte · A6 Python-Listen und die Adjazenzmatrix · A7 Klassen und Objekte · A8 Referenzen, None und Ketten von Objekten · A9 Vererbung, Polymorphie und abstrakte Klassen |
 | **B Rekursion** | B1 Das Konzept der Rekursion · B2 Backtracking · B3 Graphen und Tiefensuche · B4 Anwendungen der Tiefensuche: optimale Lösungen |
 | **C Listen** | C1 Die Warteschlange · C2 Trennung von Struktur und Daten · C3 Die einfach verkettete Liste · C4 Entwurfsmuster Kompositum · C5 Der Stapel |
-| **D Bäume** | D1 Die Datenstruktur Baum · D2 Suchen und Einfügen im geordneten Binärbaum · D3 Binärbaum mit dem Kompositum implementieren |
-| **E Klausurvorbereitung** | E1 Spickzettel und Glossar · E2 Gemischte Aufgaben · E3 Probeklausur 1 · E4 Probeklausur 2 |
+| **D Bäume** | D1 Die Datenstruktur Baum · D2 Suchen und Einfügen im geordneten Binärbaum · D3 Binärbaum mit dem Kompositum implementieren · D4 Binärbaum durchlaufen · D5 Datenkomprimierung mit Bäumen |
+| **E Softwareentwicklung** | E1 Wasserfallmodell und agile Methoden · E2 Testen und Prototyping · E3 Entwurfsmuster im Überblick |
+| **F Klausurvorbereitung** | F1 Spickzettel und Glossar · F2 Gemischte Aufgaben (with six application tasks) · F3 Probeklausur 1 · F4 Probeklausur 2 · F5 Probeklausur 3 (real exam format: 40 BE, 60 + 20 min) · F6 Projekte von Grund auf |
 
 <p>
   <img src="assets/screenshot-tiefensuche.png" width="49%" alt="Tiefensuche visualisation">
@@ -70,7 +76,7 @@ Python runtime.
 
 ```
 ├── src/                     sources (edit these)
-│   ├── lessons/*.md         the 26 lessons (Markdown + course blocks, see below)
+│   ├── lessons/*.md         the 33 lessons (Markdown + course blocks, see below)
 │   ├── index.template.html  page layout and all CSS
 │   ├── engine.js            app: navigation, Python blocks, checks, error explanations, progress
 │   ├── viz.js               the interactive visualisations
@@ -148,11 +154,11 @@ more colons (`::::`).
 |---|---|
 | `:::exercise id=… title="…" level=1` | Python block with sections `--- starter`, `--- solution`, `--- tests`, `--- hint` (repeatable) and `--- explain` |
 | `:::quiz` | Question, options `- [ ]` / `- [x]`, then `--- explain` |
-| `:::exam title="…" points=4` | Exam task, then `--- solution` with the model solution |
+| `:::exam title="…" points=4 kind=N` | Exam task, then `--- solution` with the model solution. Optional `kind=N`, `P` or `S` (text, Python, pseudocode; mixed tasks e.g. `kind=N:2,S:3`) shows a badge and is counted by `build.py`; `extra=1` marks a task as *Vertiefung* |
 | `:::note`, `:::key`, `:::warn`, `:::tip` | Callout boxes (optional `title="…"`) |
 | `:::bridge title="…"` | Rows `pseudocode \|\| python`; rows starting with `>>` are explanations |
-| `:::diagram kind [wide] caption="…"` | Diagram from a text description. Kinds: `objects`, `classes`, `seq`, `matrix`, `struktogramm`, `graph`, `calltree`, `board`, `bintree` (formats in `diagrams.js`) |
-| `:::viz name` + JSON config | Interactive visualisation: `recstack`, `hanoi`, `levy`, `queens`, `knapsack`, `sudoku`, `graphwalk`, `paths`, `maze`, `listops`, `stack`, `mice`, `guess`, `bst` |
+| `:::diagram kind [wide] caption="…"` | Diagram from a text description. Kinds: `objects`, `classes`, `seq`, `matrix`, `struktogramm`, `graph`, `calltree`, `board`, `bintree` (with `nary: ja` for quadtrees), `pixels` (pixel graphics, one text row per pixel row) (formats in `diagrams.js`) |
+| `:::viz name` + JSON config | Interactive visualisation: `recstack`, `hanoi`, `levy`, `queens`, `knapsack`, `sudoku`, `graphwalk`, `paths`, `maze`, `listops`, `stack`, `mice`, `guess`, `bst`, `quadtree` (`"mode": "train"` for the trainer), `huffman` |
 | `:::trace title="…"` | Python code for the step-by-step tracer |
 | `:::cols [cards]` | Columns, separated by `--- col` |
 

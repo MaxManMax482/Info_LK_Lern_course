@@ -263,7 +263,7 @@
     const level = el('span', { class: 'ex-level', title: 'Schwierigkeit ' + ex.level + ' von 3' }, [1, 2, 3].map((i) => el('i', { class: i <= ex.level ? 'on' : '' })));
     host.append(el('div', { class: 'ex-head' },
       el('span', { class: 'ex-tag' }, 'Python-Block'), el('span', { class: 'ex-num' }, ex.label),
-      el('span', { class: 'ex-title' }, ex.title), level, state));
+      el('span', { class: 'ex-title' }, ex.title), ex.extra ? el('span', { class: 'x-extra', title: 'Kam im Unterricht vor, laut Lehrkraft aber nicht in der 1. Klausur' }, 'Vertiefung') : null, level, state));
     host.append(el('div', { class: 'ex-body' }, el('div', { class: 'ex-task content', html: ex.task })));
     const edHost = el('div', { class: 'ex-editor' });
     host.append(edHost);
@@ -416,7 +416,7 @@
     });
     bCopy.addEventListener('click', () => {
       const code = ed.get();
-      let txt = `Python-Block ${ex.label} – ${ex.title}\n(Kurs: Rekursion & Listen, Lektion ${C.lessons[ex.lesson].num} ${C.lessons[ex.lesson].title})\n\nAUFGABE:\n${htmlToText(ex.task)}\n\nMEIN CODE:\n\`\`\`python\n${code}\n\`\`\`\n`;
+      let txt = `Python-Block ${ex.label} – ${ex.title}\n(Kurs: Rekursion, Listen & Bäume, Lektion ${C.lessons[ex.lesson].num} ${C.lessons[ex.lesson].title})\n\nAUFGABE:\n${htmlToText(ex.task)}\n\nMEIN CODE:\n\`\`\`python\n${code}\n\`\`\`\n`;
       if (lastResult && lastResult.code === code) {
         const r = lastResult.res;
         if (r.error) txt += `\nFEHLER: ${r.error.type}: ${r.error.msg}${r.error.line ? ' (Zeile ' + r.error.line + ')' : ''}\n`;
@@ -506,7 +506,7 @@
     const sb = $('#sidebar');
     sb.innerHTML = '';
     sb.append(el('div', { class: 'brand' },
-      el('a', { href: '#home' }, el('div', { class: 'mark', html: 'Rekursion <span>&amp;</span> Listen' }), el('div', { class: 'sub' }, 'Informatik Q12 · Kurs 2INF1')),
+      el('a', { href: '#home' }, el('div', { class: 'mark', html: 'Rekursion, Listen <span>&amp;</span> Bäume' }), el('div', { class: 'sub' }, 'Informatik Q12 · Kurs 2INF1')),
       el('div', { class: 'progress', 'aria-hidden': 'true' }, el('i', { id: 'prog-bar' })),
       el('div', { class: 'progress-label', id: 'prog-label' })));
     C.parts.forEach((p) => {
@@ -551,8 +551,8 @@
     const first = C.order[0];
     const hero = el('section', { class: 'hero' },
       el('span', { class: 'kicker' }, 'Informatik Q12 · 2INF1'),
-      el('h1', { html: 'Rekursion <span>&amp;</span> Listen' }),
-      el('p', { class: 'lead' }, 'Von deiner allerersten Zeile Python bis zum geordneten Binärbaum mit dem Entwurfsmuster Kompositum. Jedes Thema wird zuerst als reine Logik erklärt, dann Zeile für Zeile mit seiner Umsetzung in Python verbunden und schließlich in Python-Blöcken geübt, die deinen Code automatisch prüfen.'),
+      el('h1', { html: 'Rekursion, Listen <span>&amp;</span> Bäume' }),
+      el('p', { class: 'lead' }, 'Von deiner allerersten Zeile Python über Rekursion, Listen und Bäume bis zu Datenkomprimierung und Softwareentwicklung. Jedes Thema wird zuerst als reine Logik erklärt, dann Zeile für Zeile mit seiner Umsetzung in Python verbunden und schließlich in Python-Blöcken geübt, die deinen Code automatisch prüfen.'),
       el('div', { class: 'meta-row' },
         el('span', null, el('b', null, String(C.order.length)), ' Lektionen'),
         el('span', null, el('b', null, String(total)), ' Python-Blöcke'),

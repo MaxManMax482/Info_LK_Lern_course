@@ -902,8 +902,49 @@
     return out.slice(0, 3);
   }
 
+  // pixel graphic for quadtree tasks: one text row per pixel row (. or W = weiß, S or # = schwarz, R/B/Y/N = rot/blau/gelb/grün)
+  function pixels(src, fig) {
+    const opt = {};
+    const rows = [];
+    src.split('\n').forEach((l) => {
+      const m = l.match(/^\s*(teilung|nummern|zelle|titel)\s*:\s*(.*)$/i);
+      if (m) opt[m[1].toLowerCase()] = m[2].trim();
+      else if (l.trim()) rows.push(l.trim().replace(/\s+/g, ''));
+    });
+    if (!rows.length) return;
+    const yes = (k) => opt[k] && !/^(nein|no|0|false)$/i.test(opt[k]);
+    const n = rows.length;
+    const m = Math.max(...rows.map((r) => r.length));
+    const c = +(opt.zelle || 28);
+    const pad = yes('nummern') ? 22 : 6;
+    const svg = svgRoot(m * c + pad + 8, n * c + pad + 8, opt.titel || 'Pixelgrafik');
+    const g = S('g', { transform: `translate(${pad},${pad})` });
+    const FILL = { '.': 'var(--sheet)', W: 'var(--sheet)', S: 'var(--ink)', '#': 'var(--ink)', R: 'var(--red)', B: 'var(--blue)', Y: 'var(--amber)', N: 'var(--green)' };
+    rows.forEach((r, i) => [...r].forEach((ch, j) => {
+      g.append(S('rect', { x: j * c, y: i * c, width: c, height: c, fill: FILL[ch] || 'var(--sheet-2)', stroke: 'var(--rule)', 'stroke-width': 1 }));
+    }));
+    if (yes('teilung')) {
+      const levels = opt.teilung === 'ja' ? 2 : +opt.teilung;
+      for (let L = 1, parts = 2; L <= levels && parts <= n; L++, parts *= 2) {
+        const w = 3.2 - (L - 1) * 1.1;
+        for (let k = 1; k < parts; k++) {
+          if (k % 2 === 0 && L > 1) continue;
+          g.append(S('line', { x1: (k * m * c) / parts, y1: 0, x2: (k * m * c) / parts, y2: n * c, stroke: 'var(--red)', 'stroke-width': w }));
+          g.append(S('line', { x1: 0, y1: (k * n * c) / parts, x2: m * c, y2: (k * n * c) / parts, stroke: 'var(--red)', 'stroke-width': w }));
+        }
+      }
+    }
+    if (yes('nummern')) {
+      for (let i = 0; i < n; i++) g.append(text(-11, i * c + c / 2, String(i), { mono: true, size: 11, anchor: 'middle', fill: 'var(--ink-3)' }));
+      for (let j = 0; j < m; j++) g.append(text(j * c + c / 2, -9, String(j), { mono: true, size: 11, anchor: 'middle', fill: 'var(--ink-3)' }));
+    }
+    g.append(S('rect', { x: 0, y: 0, width: m * c, height: n * c, fill: 'none', stroke: 'var(--ink)', 'stroke-width': 1.6 }));
+    svg.append(g);
+    place(fig, svg);
+  }
+
   function render(kind, src, fig) {
-    const f = { graph, objects, classes, seq, struktogramm, calltree, matrix, board, bintree }[kind];
+    const f = { graph, objects, classes, seq, struktogramm, calltree, matrix, board, bintree, pixels }[kind];
     if (!f) throw new Error('Unknown diagram ' + kind);
     f(src, fig);
   }

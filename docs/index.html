@@ -1,7 +1,7 @@
 <!doctype html>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Rekursion &amp; Listen</title>
+<title>Rekursion, Listen &amp; Bäume</title>
 <script>document.documentElement.lang = 'de';</script>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -692,6 +692,14 @@ figcaption, .fig-cap { font-size: 14px; color: var(--ink-2); margin-top: 10px; t
 .exam-head .x-tag { font-size: 11px; font-weight: 700; letter-spacing: .1em; text-transform: uppercase; color: var(--red); }
 .exam-head .x-title { font-family: var(--f-display); font-weight: 700; flex: 1; min-width: 160px; }
 .exam-head .x-pts { font-size: 13px; color: var(--ink-2); font-variant-numeric: tabular-nums; }
+.x-kind, .x-extra { font-size: 11px; font-weight: 700; letter-spacing: .06em; text-transform: uppercase; border-radius: 6px; padding: 2px 8px; border: 1px solid transparent; white-space: nowrap; }
+.x-kind.k-N { color: var(--ink-2); background: var(--sheet); border-color: var(--rule); }
+.x-kind.k-P { color: var(--blue); background: var(--blue-soft); }
+.x-kind.k-S { color: var(--violet); background: var(--violet-soft); }
+.x-extra { color: var(--amber); background: var(--amber-soft); border-color: color-mix(in srgb, var(--amber) 35%, var(--rule)); }
+.exam.extra .exam-head { background: var(--sheet-2); }
+.pix { border-collapse: collapse; margin: 0 auto; }
+.pix td { width: 26px; height: 26px; border: 1px solid var(--rule); padding: 0; }
 .exam-body { padding: 14px 18px; }
 .exam-body > :first-child { margin-top: 0; }
 .exam-sol { border-top: 1px dashed var(--rule); padding: 14px 18px; background: var(--sheet-2); }

@@ -14,16 +14,23 @@ goals:
 
 ## [intro] Was der Kurs abdeckt
 
-Der Kurs behandelt die ersten drei Kapitel deines Q12-Informatikkurses **26/28 2INF1**:
+Der Kurs behandelt alle Kapitel deines Q12-Informatikkurses **26/28 2INF1**, die bis zur ersten Klausur dran waren:
 
 | Kapitel | Themen in deinem Kurs | Lektionen hier |
 |---|---|---|
 | **I Rekursion** | 1 Konzept · 2 Backtracking · 3 Tiefensuche · 4 Anwendungen der Tiefensuche: Optimale Lösungen | B1 – B4 |
 | **II Listen** | 1 Warteschlange · 2 Trennung von Struktur und Daten · 3 Einfach verkettete Liste · 4 Entwurfsmuster Kompositum · 5 Stapel | C1 – C5 |
-| **III Bäume** | 1 Datenstruktur Baum · 2 Suchen und Einfügen · 3 Binärbaum implementieren | D1 – D3 |
-| **Klausurvorbereitung** | Spickzettel und Glossar · gemischte Aufgaben über alle Kapitel · zwei vollständige Probeklausuren (Rekursion und Listen; Stapel und Bäume) mit Musterlösungen | E1 – E4 |
+| **III Bäume** | 1 Datenstruktur Baum · 2 Suchen und Einfügen · 3 Binärbaum implementieren · 4 Binärbaum durchlaufen · 5 Datenkomprimierung | D1 – D5 |
+| **VII Softwareentwicklung** | 1 Wasserfallmodell und agile Methoden · 2 Testen und Prototyping · dazu die Entwurfsmuster im Überblick | E1 – E3 |
+| **Klausurvorbereitung** | Spickzettel und Glossar · gemischte Aufgaben und Anwendungsaufgaben · drei Probeklausuren mit Musterlösungen · zwei Projekte von Grund auf | F1 – F6 |
 
-Deine Lehrkraft implementiert alles in **Python**, deshalb auch dieser Kurs. Weil du in Python bei null anfängst, bringt dir **Teil A** zuerst genau das Python bei, das du brauchst: nicht mehr, aber auch nichts zu wenig. Jedes Python-Thema in Teil A ist da, weil eine spätere Lektion darauf aufbaut. Die Chips *Baut auf* und *Wird gebraucht für* oben in jeder Lektion zeigen diese Verbindungen. **Teil E** führt alles für die Klausur zusammen.
+:::note title="Was die Lehrkraft zur Klausur gesagt hat"
+Rekursion kommt auch als eigene Aufgabe ohne Liste oder Baum. Bei den Listen geht es vor allem um das **Warum** (Trennung von Struktur und Daten, keine Ende-Referenz, Kompositum). Bei Bäumen: Einfügen, Suchen, Preorder und Inorder und wofür man sie nimmt; Postorder nur als Ableitung aus dem Namen. Datenkomprimierung: **Quadtree**, nicht Huffman. Wasserfall und agil: Vor- und Nachteile und Anwendungsaufgaben, **keine** Abfrage der Phasen. Aufgaben, die laut Lehrkraft nicht in der ersten Klausur vorkommen, tragen das Etikett <span class="x-extra">Vertiefung</span>. Mehr dazu im [Spickzettel](#f1).
+:::
+
+Jede Klausuraufgabe zeigt außerdem, welche Art Antwort verlangt ist: <span class="x-kind k-N">Text</span> (erklären, angeben, zeichnen, berechnen), <span class="x-kind k-P">Python</span> oder <span class="x-kind k-S">Pseudocode</span>. In der Klausur sind das ungefähr 60 %, 20 % und 20 % der Punkte.
+
+Deine Lehrkraft implementiert alles in **Python**, deshalb auch dieser Kurs. Weil du in Python bei null anfängst, bringt dir **Teil A** zuerst genau das Python bei, das du brauchst: nicht mehr, aber auch nichts zu wenig. Jedes Python-Thema in Teil A ist da, weil eine spätere Lektion darauf aufbaut. Die Chips *Baut auf* und *Wird gebraucht für* oben in jeder Lektion zeigen diese Verbindungen. **Teil F** führt alles für die Klausur zusammen.
 
 :::key title="Die Idee hinter dem Kurs"
 Einen Algorithmus verstehen und ihn in Python schreiben sind zwei verschiedene Fähigkeiten. Zuerst lernst du die **Logik** (was passiert und warum), ganz ohne Code. Dann siehst du, wie jeder Schritt der Logik zu einer Zeile Python wird. Erst danach schreibst du den Code selbst.

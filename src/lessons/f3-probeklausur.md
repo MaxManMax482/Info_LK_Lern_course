@@ -1,12 +1,12 @@
 ---
-id: e3
-num: E3
-part: E
+id: f3
+num: F3
+part: F
 title: Probeklausur 1
 short: Probeklausur 1
 lead: Eine vollständige Probeklausur zu den Kapiteln I und II im Stil einer Q12-Klausur. 60 Punkte, 90 Minuten, auf Papier. Jede Aufgabe hat eine Musterlösung mit einer Punkteverteilung, wie eine Lehrkraft sie vornehmen würde. Danach kannst du deinen Code mit den Python-Blöcken am Ende prüfen.
 minutes: 120
-uses: [e1, e2]
+uses: [f1, f2]
 goals:
   - eine vollständige Klausur zu Rekursion und Listen unter Zeitdruck lösen
   - die eigenen Antworten anhand von Musterlösungen mit Punkteverteilung bewerten
@@ -14,6 +14,10 @@ goals:
 ---
 
 ## [intro] So schreibst du diese Klausur
+
+:::note title="Länger als die echte Klausur"
+Die echte Klausur hat 40 BE in 60 Minuten plus 20 Minuten Einlese- und Überarbeitungszeit (siehe [Probeklausur 3](#f5)). Diese Probeklausur ist mit 60 Punkten und 90 Minuten länger und deckt nur einen Teil der Kapitel ab; nimm sie als ausführliche Übung.
+:::
 
 1. Nimm Papier und Stift, leg deine Unterlagen weg und stell einen Timer auf **90 Minuten**.
 2. Bearbeite Aufgabe 1 bis 3, ohne eine Musterlösung zu öffnen. Pseudocode in der Notation deines Kurses und Python sind beide erlaubt, außer eine Aufgabe sagt etwas anderes.
@@ -321,7 +325,7 @@ In einem Bereich viele Punkte verloren? Wiederhole diese Lektionen:
 
 - 1 a, b, e → [B1](#b1) (Aufrufbaum, Abbruchbedingung, baumartige Rekursion); 1 c → B1, Abschnitt *Arten der Rekursion*; 1 d → Python-Blöcke in B1
 - 2 a–d → [B3](#b3); 2 e, f → [B4](#b4)
-- 3 a, b → [C4](#c4) (Klassen- und Objektdiagramm); 3 c, d → C4 und [E2](#e2); 3 e → [C3](#c3) (den neuen Rest zurückgeben)
+- 3 a, b → [C4](#c4) (Klassen- und Objektdiagramm); 3 c, d → C4 und [F2](#f2); 3 e → [C3](#c3) (den neuen Rest zurückgeben)
 
 ## [python] Prüf deinen Code
 

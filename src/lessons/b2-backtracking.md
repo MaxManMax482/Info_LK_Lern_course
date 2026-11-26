@@ -763,3 +763,25 @@ Beim Damenproblem wird eine Dame nach dem rekursiven Aufruf wieder entfernt (`da
 --- solution
 Nach der Rückkehr aus der tieferen Stufe muss die nächste Möglichkeit der *aktuellen* Stufe mit demselben Zustand probiert werden wie vor dem ersten Versuch. Ohne Zurücknehmen blieben die Damen / fixierten Werte des gescheiterten Versuchs auf dem Brett: Spätere Versuche würden gegen falsche Daten geprüft, Lösungen würden übersehen, und der Zustand würde über das Brett hinauswachsen (mehr Damen als Spalten). Das Zurücknehmen stellt genau die Situation der aktuellen Stufe wieder her; nur so ist die systematische Suche vollständig.
 :::
+
+<!-- add-b2-exam -->
+:::exam title="Rucksack in Pseudocode (12_I_2_Rucksackproblem)" points=7 kind=S:5,N:2
+Gegenstände: 5, 7, 4, 3 kg mit 40, 35, 12, 30 MJ; Tragkraft 10 kg. a) Gib eine rekursive Methode `BesterWert(i, rest)` in Pseudocode an, die den größten erreichbaren Energiewert mit den Gegenständen ab Nummer i und der Resttragkraft rest liefert. (5 P) b) Gib das Ergebnis an und begründe, warum Backtracking sicher die beste Lösung findet. (2 P)
+--- solution
+a)
+```pseudo
+methode GANZZAHL BesterWert(i, rest)
+  falls i == anzahlGegenstände dann
+    return 0
+  endefalls
+  ohne = BesterWert(i + 1, rest)
+  falls gewicht[i] <= rest dann
+    mit = wert[i] + BesterWert(i + 1, rest - gewicht[i])
+    return max(ohne, mit)
+  endefalls
+  return ohne
+endemethode
+```
+Rekursionsende (1 P), Zweig „ohne“ (1 P), Zweig „mit“ nur bei passendem Gewicht (2 P), Maximum (1 P).
+b) 70 MJ mit den Gegenständen 0 und 3 (8 kg) (1 P). Alle zulässigen Kombinationen werden durchprobiert, nur zu schwere Zweige werden abgeschnitten; deshalb kann keine bessere Auswahl übersehen werden (1 P, vgl. Kommentar deiner Lehrkraft im Glossar).
+:::

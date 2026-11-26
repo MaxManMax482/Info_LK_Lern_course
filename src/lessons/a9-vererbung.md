@@ -441,3 +441,26 @@ Jede Unterklasse braucht ihr eigenes `__init__` plus beide Methoden. Der Schlüs
 - **Abstrakte Klasse**: eine Oberklasse, von der man keine Objekte erzeugen kann und die neben gemeinsamen Attributen und fertigen Methoden abstrakte Methoden enthält, die jede Unterklasse implementieren muss. Beispiel: `FORM` mit abstraktem `FlaecheGeben()`; `LISTENELEMENT` im Kompositum mit `KNOTEN` und `ABSCHLUSS`. Einsatz: ein gemeinsames Konzept mit gemeinsamem Code, bei dem sich manches Verhalten erst in den Unterklassen festlegen lässt.
 - **Schnittstelle**: nur Methodenköpfe, keine Attribute, kein Code; eine Klasse *implementiert* sie und verspricht, alle Methoden bereitzustellen. Beispiel: `DATENELEMENT` mit `InformationAusgeben()` und `SchlüsselIstGleich(...)`. Einsatz: Unabhängige Klassen (Patient, Auto, Bewertung) sollen in derselben Struktur verwendbar sein. In Python ist das eine abstrakte Klasse, die nur abstrakte Methoden enthält.
 :::
+
+<!-- add-a9-exam -->
+::::exam title="Schulverwaltung (Abitur 2022, 12_I_0_Aufgabe_1)" points=5 kind=N
+Für eine Realschule werden Schülerinnen und Schüler (Name, Geburtsdatum, Schulklasse), Lehrkräfte (Name, eindeutiges Kürzel), Schulklassen (Bezeichnung, z. B. 7a; welche Lehrkräfte sie unterrichten), Räume (eindeutige Nummer, Anzahl der Sitzplätze) und Erziehungsberechtigte (Name) verwaltet. Jede Schulklasse hat genau einen Raum als Klassenraum, jedem Schüler ist mindestens eine erziehungsberechtigte Person zugeordnet.
+
+a) Zeichne ein passendes Klassendiagramm ohne Methoden. (3 P)
+b) Beschreibe ein Szenario, in dem Spezialisierung für eine der Klassen sinnvoll ist, und stelle die Vererbung dar. (2 P)
+--- solution
+a)
+:::diagram classes
+class SCHUELER @0,0 | name; geburtsdatum | 
+class SCHULKLASSE @1.45,0 | bezeichnung | 
+class LEHRKRAFT @2.9,0 | name; kuerzel | 
+class ERZIEHUNGSBERECHTIGTER @0,1.25 | name | 
+class RAUM @1.45,1.25 | nummer; sitzplaetze | 
+assoc SCHUELER -> SCHULKLASSE : gehört zu [1]
+assoc SCHULKLASSE -> LEHRKRAFT : wird unterrichtet von [*]
+assoc SCHULKLASSE -> RAUM : hat als Klassenraum [1]
+assoc SCHUELER -> ERZIEHUNGSBERECHTIGTER : hat [1..*]
+:::
+Klassen mit Attributen (1 P), Assoziationen (1 P), Multiplizitäten (1 P).
+b) Z. B.: Schüler, Lehrkräfte und Erziehungsberechtigte haben alle einen Namen; eine Oberklasse PERSON (name) mit den Unterklassen SCHUELER (geburtsdatum), LEHRKRAFT (kuerzel), ERZIEHUNGSBERECHTIGTER spart doppelte Attribute und Methoden (1 P + 1 P für die Darstellung). Ebenso möglich: RAUM mit den Unterklassen KLASSENZIMMER und FACHRAUM (ausstattung).
+::::

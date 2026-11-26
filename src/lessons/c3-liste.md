@@ -1313,3 +1313,56 @@ k1: KNOTEN @1,0 | daten = "A" | nachfolger -x k2
 k2: KNOTEN @2.2,0 | daten = "B" | nachfolger = None
 :::
 ::::
+
+<!-- add-c3-exam -->
+:::exam title="Wozu keine Ende-Referenz? (12_II_3_Einstieg)" points=2 kind=N
+Die Warteschlange aus II.1 speichert `anfang` und `ende`, die einfach verkettete Liste nur `anfang`. Erkläre, wie die Liste trotzdem hinten einfügen kann, und nenne je einen Vor- und Nachteil.
+--- solution
+`HintenEinfügen` wird rekursiv an den Nachfolger weitergegeben, bis das Ende erreicht ist; die Referenz aufs Ende holt man sich so bei Bedarf (1 P). Vorteil: keine zweite Referenz, die bei jedem Einfügen und Entfernen richtig nachgeführt werden muss, weniger Sonderfälle; Nachteil: Einfügen braucht so viele Schritte wie die Liste lang ist (1 P).
+:::
+
+:::exam title="Suchen in Pseudocode" points=4 kind=S:3,N:1
+Gib `Suchen(schlüssel)` für die Liste mit Kompositum in KNOTEN und ABSCHLUSS in Pseudocode an und gib an, wie viele Vergleiche im schlechtesten Fall nötig sind.
+--- solution
+```pseudo
+// KNOTEN
+methode DATENELEMENT Suchen(s)
+  falls daten.SchlüsselIstGleich(s) dann
+    return daten
+  endefalls
+  return nachfolger.Suchen(s)
+endemethode
+
+// ABSCHLUSS
+methode DATENELEMENT Suchen(s)
+  return nichts
+endemethode
+```
+(3 P.) Im schlechtesten Fall (am Ende oder nicht vorhanden) n Vergleiche bei n Elementen (1 P).
+:::
+
+:::exam title="SortiertEinfügen in Pseudocode" points=4 kind=S
+Gib `SortiertEinfügen(d)` für LISTE, KNOTEN und ABSCHLUSS in Pseudocode an. Die Liste ist aufsteigend sortiert; DATENELEMENT bietet `IstGrößerAls(d)`.
+--- solution
+```pseudo
+// LISTE
+methode SortiertEinfügen(d)
+  anfang = anfang.SortiertEinfügen(d)
+endemethode
+
+// KNOTEN
+methode LISTENELEMENT SortiertEinfügen(d)
+  falls daten.IstGrößerAls(d) dann
+    return neu KNOTEN(d, selbst)
+  endefalls
+  nachfolger = nachfolger.SortiertEinfügen(d)
+  return selbst
+endemethode
+
+// ABSCHLUSS
+methode LISTENELEMENT SortiertEinfügen(d)
+  return neu KNOTEN(d, selbst)
+endemethode
+```
+LISTE speichert die Rückgabe (1 P), neuer Knoten vor dem ersten größeren (1 P), sonst weitergeben und `return selbst` (1 P), ABSCHLUSS (1 P).
+:::

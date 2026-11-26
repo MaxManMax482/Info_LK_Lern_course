@@ -1551,6 +1551,10 @@
     test: { label: 'Testbaum (clip, car, crab, coin)', vals: ['clip', 'car', 'crab', 'coin'] },
     sortiert: { label: 'sortiert eingefügt 1–7', vals: [1, 2, 3, 4, 5, 6, 7] },
     h13: { label: 'habit … hull (13 Wörter)', vals: ['habit', 'hag', 'hall', 'heap', 'heart', 'heat', 'hero', 'hike', 'hint', 'hole', 'hope', 'hub', 'hull'] },
+    nutzer: { label: 'Nutzerverwaltung (6 Nutzer)', vals: [5781, 4221, 6345, 5799, 6300, 5888] },
+    bibliothek: { label: 'Schulbibliothek (50 …)', vals: [50, 30, 70, 20, 40, 60, 80, 35] },
+    begriffe: { label: 'Begriffsbaum (8, 4, 12 …)', vals: [8, 4, 12, 2, 6, 14, 5, 7, 13] },
+    ids: { label: 'ID-Baum (38 …)', vals: [38, 3, 71, 34, 61, 87, 44] },
     leer: { label: 'leerer Baum', vals: [] },
   };
   function cmpV(a, b) {
@@ -1884,5 +1888,295 @@
     else idle(cfg.intro || 'Gib einen Wert ein und drück <b>Einfügen</b> oder <b>Suchen</b>. Mit „Weiter ▶“ gehst du dann Vergleich für Vergleich durch.');
   }
 
-  window.Viz = { recstack, hanoi, levy, queens, knapsack, sudoku, graphwalk, paths, maze, listops, stack, mice, guess, bst };
+
+  // ------------------------------------------------------------------ quadtree (D5)
+  const QT_PRESETS = {
+    einstieg: { label: 'Einstieg (mebis III.5)', rows: ['SSSSSSS.', 'SSSSSS..', 'SSSS....', 'SSSS....', '..SS....', '...S....', '........', '........'] },
+    a7: { label: 'Aufgabe 7 (mebis III.5)', rows: ['..SSSS..', '..SSSS..', '.SSS....', '.SSS....', '..SSSSSS', '...SSSSS', '....SSSS', '....SSSS'] },
+    rahmen: { label: 'Rahmen mit Loch', rows: ['SSSSSSSS', 'SSSSSSSS', 'SS....SS', 'SS.S..SS', 'SS....SS', 'SS....SS', 'SSSSSSSS', 'SSSSSSSS'] },
+    treppe: { label: 'Treppe mit Fleck (lohnt sich nicht)', rows: ['SS......', 'SSS.....', '.SSS....', '..SS..SS', '....SSSS', '....SSSS', 'SS..SS..', 'SS......'] },
+    schach: { label: 'Schachbrett (schlimmster Fall)', rows: ['S.S.S.S.', '.S.S.S.S', 'S.S.S.S.', '.S.S.S.S', 'S.S.S.S.', '.S.S.S.S', 'S.S.S.S.', '.S.S.S.S'] },
+    farbe: { label: 'Drei Farben (Vertiefung)', rows: ['RRRRBBWW', 'RRRRBBWW', 'RRRRWWWW', 'RRRRWWBW', 'BBBBRRRR', 'BBBBRRRR', 'BBWWRRRR', 'BBWWRRRR'] },
+    zufall: { label: 'Zufallsbild', rows: null },
+  };
+  const QT_FILL = { S: 'var(--ink)', W: 'var(--sheet)', R: 'var(--red)', B: 'var(--blue)', Y: 'var(--amber)', N: 'var(--green)' };
+  const QT_NAME = { S: 'schwarz', W: 'weiß', R: 'rot', B: 'blau', Y: 'gelb', N: 'grün' };
+  const QT_DIR = ['oben links', 'oben rechts', 'unten rechts', 'unten links'];
+  function qtRandom(n) {
+    const g = Array.from({ length: n }, () => Array(n).fill('W'));
+    const p = [0, 0.25, 0.45, 0.65, 1];
+    (function fill(z, s, size, d) {
+      if (size === 1 || (d > 0 && Math.random() < p[Math.min(d, 4)])) {
+        const c = Math.random() < 0.5 ? 'S' : 'W';
+        for (let i = z; i < z + size; i++) for (let j = s; j < s + size; j++) g[i][j] = c;
+        return;
+      }
+      const h = size / 2;
+      fill(z, s, h, d + 1); fill(z, s + h, h, d + 1); fill(z + h, s + h, h, d + 1); fill(z + h, s, h, d + 1);
+    })(0, 0, n, 0);
+    return g.map((r) => r.join(''));
+  }
+  function qtBuild(grid) {
+    const nodes = [];
+    function rec(z, s, size, parent, dir, depth) {
+      const set = new Set();
+      for (let i = z; i < z + size; i++) for (let j = s; j < s + size; j++) set.add(grid[i][j]);
+      const node = { z, s, size, parent, dir, depth, id: nodes.length, kids: [] };
+      nodes.push(node);
+      if (parent != null) nodes[parent].kids.push(node.id);
+      if (set.size === 1) { node.c = [...set][0]; return node.id; }
+      node.c = 'G';
+      const h = size / 2;
+      rec(z, s, h, node.id, 0, depth + 1); rec(z, s + h, h, node.id, 1, depth + 1);
+      rec(z + h, s + h, h, node.id, 2, depth + 1); rec(z + h, s, h, node.id, 3, depth + 1);
+      return node.id;
+    }
+    rec(0, 0, grid.length, null, null, 0);
+    return nodes;
+  }
+  function qtText(nodes, id = 0) {
+    const n = nodes[id];
+    return n.c === 'G' ? 'G(' + n.kids.map((k) => qtText(nodes, k)).join(',') + ')' : n.c;
+  }
+  function qtParse(str) {
+    const s = str.toUpperCase().replace(/\s+/g, '');
+    let i = 0;
+    function node() {
+      const c = s[i++];
+      if (!c || !/[A-Z]/.test(c)) throw new Error('An Stelle ' + i + ' wird ein Buchstabe erwartet.');
+      if (c !== 'G') return { c, kids: [] };
+      if (s[i++] !== '(') throw new Error('Nach G muss eine Klammer „(“ folgen (Stelle ' + i + ').');
+      const kids = [node()];
+      for (let k = 0; k < 3; k++) {
+        if (s[i++] !== ',') throw new Error('Ein grauer Knoten braucht genau vier Nachfolger, getrennt durch Kommas (Stelle ' + i + ').');
+        kids.push(node());
+      }
+      if (s[i++] !== ')') throw new Error('Nach dem vierten Nachfolger fehlt „)“ (Stelle ' + i + ').');
+      return { c, kids };
+    }
+    const t = node();
+    if (i < s.length) throw new Error('Nach dem Wurzelknoten stehen noch Zeichen: „' + s.slice(i) + '“.');
+    return t;
+  }
+  function quadtree(host, cfg) {
+    const { el } = U();
+    const train = cfg.mode === 'train';
+    const ui = shell(host, cfg.title || (train ? 'Quadtree-Trainer: Zeichne den Baum selbst' : 'Quadtree: Bild → Baum'), { side: true });
+    const preset = select('Bild', Object.entries(QT_PRESETS).map(([k, p]) => [k, p.label]), cfg.preset || (train ? 'zufall' : 'einstieg'));
+    const bNew = el('button', { class: 'btn' }, 'Neues Zufallsbild');
+    const row = el('div', { class: 'viz-ctrl', style: 'border-top:0;border-bottom:1px solid var(--rule)' }, preset.label, bNew, el('span', { style: 'font-size:13px;color:var(--ink-3)' }, 'Klick auf ein Pixel ändert seine Farbe.'));
+    host.insertBefore(row, host.children[1]);
+    const statsEl = el('div', { class: 'kv' });
+    const txtEl = el('div', { class: 'mini-code', style: 'white-space:normal;word-break:break-all;padding:8px 10px' });
+    const inp = el('textarea', { rows: '3', style: 'width:100%;font-family:var(--f-mono);font-size:13px;border:1px solid var(--rule);border-radius:7px;padding:6px;background:var(--sheet);color:var(--ink)', placeholder: 'z. B. G(W,S,G(S,W,W,W),S)' });
+    const bCheck = el('button', { class: 'btn primary' }, 'Prüfen');
+    const bShow = el('button', { class: 'btn' }, 'Lösung zeigen');
+    const fb = el('div', { style: 'font-size:14px;margin-top:6px' });
+    ui.panel.append(el('h5', null, 'Regeln'), el('div', { style: 'font-size:13.5px', html: 'Einfarbiger Bereich → <b>Blatt</b> in dieser Farbe. Sonst <b>grauer Knoten G</b> mit vier Nachfolgern in der Reihenfolge <b>oben links, oben rechts, unten rechts, unten links</b>.' }));
+    if (train) ui.panel.append(el('h5', null, 'Deine Lösung (Klammerschreibweise)'), inp, el('div', { class: 'btn-row', style: 'margin-top:6px' }, bCheck, bShow), fb);
+    ui.panel.append(el('h5', null, 'Kennzahlen'), statsEl);
+    const txtBox = el('div', null, el('h5', null, 'Baum in Klammerschreibweise'), txtEl);
+    ui.panel.append(txtBox);
+    let grid = [];
+    let nodes = [];
+    let revealed = !train;
+    function load(key) {
+      const p = QT_PRESETS[key];
+      grid = (p.rows || qtRandom(8)).map((r) => [...r.replace(/\./g, 'W').replace(/#/g, 'S')]);
+      rebuild();
+    }
+    function rebuild(keepStep) {
+      nodes = qtBuild(grid);
+      if (train) { revealed = false; fb.innerHTML = ''; }
+      const colors = new Set(grid.flat());
+      const states = colors.size + 1;
+      const bits = Math.max(1, Math.ceil(Math.log2(Math.max(2, states))));
+      const pixBits = Math.max(1, Math.ceil(Math.log2(Math.max(2, colors.size)))) * grid.length * grid.length;
+      statsEl.innerHTML = '';
+      const kv = (k, v) => { statsEl.append(el('span', null, k), el('b', null, v)); };
+      kv('Knoten', revealed ? String(nodes.length) : '?');
+      kv('Blätter / grau', revealed ? `${nodes.filter((n) => n.c !== 'G').length} / ${nodes.filter((n) => n.c === 'G').length}` : '?');
+      kv('Höhe', revealed ? String(Math.max(...nodes.map((n) => n.depth))) : '?');
+      kv('Bit pro Knoten', String(bits) + ` (${states} Zustände)`);
+      kv('Quadtree', revealed ? `${nodes.length * bits} Bit` : '?');
+      kv('Pixel einzeln', `${pixBits} Bit`);
+      txtEl.textContent = revealed ? qtText(nodes) : '(erst nach dem Prüfen oder „Lösung zeigen“)';
+      st.reset(nodes.length + 1, keepStep ? Math.min(st.i, nodes.length) : (train ? nodes.length : 0));
+    }
+    const cell = 28;
+    function render(k) {
+      const n = grid.length;
+      const showN = revealed ? (train ? nodes.length : k) : 0;
+      const cur = !train && k > 0 ? nodes[k - 1] : null;
+      // layout tree
+      let leafX = 0;
+      const pos = {};
+      (function lay(id) {
+        const nd = nodes[id];
+        if (!nd.kids.length) { pos[id] = { x: leafX, d: nd.depth }; leafX += 1; return; }
+        nd.kids.forEach(lay);
+        pos[id] = { x: (pos[nd.kids[0]].x + pos[nd.kids[3]].x) / 2, d: nd.depth };
+      })(0);
+      const gw = n * cell;
+      const step = 22; const rowH = 54;
+      const tw = Math.max(gw, leafX * step);
+      const depth = Math.max(...nodes.map((x) => x.depth));
+      const W = Math.max(gw, tw) + 40;
+      const H = gw + 40 + (depth + 1) * rowH + 10;
+      const S = D().S; const T = D().text;
+      const svg = D().svgRoot(W, H, 'Pixelgrafik und Quadtree');
+      const gx = (W - gw) / 2;
+      const g = S('g', { transform: `translate(${gx},10)` });
+      for (let i = 0; i < n; i++) for (let j = 0; j < n; j++) {
+        const r = S('rect', { x: j * cell, y: i * cell, width: cell, height: cell, fill: QT_FILL[grid[i][j]] || 'var(--sheet-2)', stroke: 'var(--rule)', style: 'cursor:pointer' });
+        r.addEventListener('click', () => {
+          const order = [...new Set(['S', 'W', ...grid.flat()])];
+          const c = grid[i][j];
+          grid[i][j] = order[(order.indexOf(c) + 1) % order.length];
+          rebuild(true);
+        });
+        g.append(r);
+      }
+      g.append(S('rect', { x: 0, y: 0, width: gw, height: gw, fill: 'none', stroke: 'var(--ink)', 'stroke-width': 1.6 }));
+      // region borders of revealed grey nodes
+      nodes.slice(0, showN).forEach((nd) => {
+        if (nd.c !== 'G') return;
+        const h = (nd.size / 2) * cell;
+        g.append(S('line', { x1: nd.s * cell + h, y1: nd.z * cell, x2: nd.s * cell + h, y2: (nd.z + nd.size) * cell, stroke: 'var(--red)', 'stroke-width': Math.max(1.2, 3.4 - nd.depth), 'pointer-events': 'none' }));
+        g.append(S('line', { x1: nd.s * cell, y1: nd.z * cell + h, x2: (nd.s + nd.size) * cell, y2: nd.z * cell + h, stroke: 'var(--red)', 'stroke-width': Math.max(1.2, 3.4 - nd.depth), 'pointer-events': 'none' }));
+      });
+      if (cur) g.append(S('rect', { x: cur.s * cell + 2, y: cur.z * cell + 2, width: cur.size * cell - 4, height: cur.size * cell - 4, fill: 'none', stroke: 'var(--blue)', 'stroke-width': 4, 'pointer-events': 'none' }));
+      svg.append(g);
+      // tree
+      const tg = S('g', { transform: `translate(${(W - leafX * step) / 2},${gw + 40})` });
+      const P = (id) => ({ x: pos[id].x * step + step / 2, y: pos[id].d * rowH + 10 });
+      nodes.slice(0, showN).forEach((nd) => {
+        if (nd.parent == null) return;
+        const a = P(nd.parent); const b = P(nd.id);
+        tg.append(S('line', { x1: a.x, y1: a.y + 9, x2: b.x, y2: b.y - 9, stroke: 'var(--ink-2)', 'stroke-width': 1.3 }));
+      });
+      nodes.slice(0, showN).forEach((nd) => {
+        const p = P(nd.id);
+        const isCur = cur && cur.id === nd.id;
+        tg.append(S('circle', { cx: p.x, cy: p.y, r: 9, fill: nd.c === 'G' ? 'var(--ink-3)' : QT_FILL[nd.c], stroke: isCur ? 'var(--blue)' : 'var(--ink)', 'stroke-width': isCur ? 3.5 : 1.3 }));
+        if (nd.c === 'G') tg.append(T(p.x, p.y + 1, 'G', { size: 10, anchor: 'middle', weight: 700, fill: '#fff' }));
+      });
+      if (!revealed) tg.append(T(leafX * step / 2, 30, train ? 'Schreib den Baum rechts in Klammerschreibweise und drück „Prüfen“.' : '', { size: 14, anchor: 'middle', fill: 'var(--ink-3)' }));
+      svg.append(tg);
+      ui.stage.innerHTML = '';
+      ui.stage.append(svg);
+      if (train) { ui.info.innerHTML = revealed ? 'Der Baum zum Bild. Klick Pixel an, um das Bild zu verändern, oder hol dir ein neues Zufallsbild.' : 'Zerlege das Bild im Kopf: Ist das ganze Bild einfarbig? Wenn nicht, prüfe die vier Quadranten in der Reihenfolge oben links, oben rechts, unten rechts, unten links.'; return; }
+      if (k === 0) { ui.info.innerHTML = 'Start: Mit „Weiter ▶“ wird das Bild Bereich für Bereich untersucht (rekursiv, in der Reihenfolge oben links, oben rechts, unten rechts, unten links).'; return; }
+      const where = cur.parent == null ? 'Das ganze Bild' : `Bereich ${QT_DIR[cur.dir]} (${cur.size}×${cur.size}) im ${cur.depth === 1 ? 'Bild' : 'grauen Knoten darüber'}`;
+      ui.info.innerHTML = cur.c === 'G' ? `${where} ist <b>gemischt</b>: grauer Knoten G. Er wird in vier ${cur.size / 2}×${cur.size / 2}-Bereiche geteilt, die genauso untersucht werden.` : `${where} ist <b>einfarbig ${QT_NAME[cur.c] || cur.c}</b>: Blatt ${cur.c}. Hier endet die Rekursion.` + (k === nodes.length ? ` <b>Fertig:</b> ${nodes.length} Knoten.` : '');
+    }
+    const st = stepper(ui.ctrl, render);
+    if (train) ui.ctrl.style.display = 'none';
+    function compare(a, b, path) {
+      if (a.c !== b.c) return `${path.length ? path.join(' → ') : 'Wurzel'}: erwartet ${b.c === 'G' ? 'einen grauen Knoten G' : 'ein Blatt ' + b.c}, bei dir ${a.c === 'G' ? 'G' : a.c}.`;
+      for (let k = 0; k < a.kids.length; k++) { const r = compare(a.kids[k], b.kids[k], path.concat(QT_DIR[k])); if (r) return r; }
+      return null;
+    }
+    function toObj(id) { const nd = nodes[id]; return { c: nd.c, kids: nd.kids.map(toObj) }; }
+    bCheck.addEventListener('click', () => {
+      let t;
+      try { t = qtParse(inp.value); } catch (e) { fb.innerHTML = `<span style="color:var(--red)">${e.message}</span>`; return; }
+      const diff = compare(t, toObj(0), []);
+      if (diff) { fb.innerHTML = `<span style="color:var(--red)"><b>Noch nicht.</b> ${diff}</span>`; return; }
+      revealed = true;
+      rebuild(true);
+      fb.innerHTML = `<span style="color:var(--green)"><b>Richtig!</b> ${nodes.length} Knoten.</span>`;
+    });
+    bShow.addEventListener('click', () => { revealed = true; rebuild(true); fb.innerHTML = ''; });
+    preset.s.addEventListener('change', () => load(preset.s.value));
+    bNew.addEventListener('click', () => { preset.s.value = 'zufall'; load('zufall'); });
+    load(preset.s.value);
+  }
+
+  // ------------------------------------------------------------------ Huffman (D5, Vertiefung)
+  function huffman(host, cfg) {
+    const { el, esc } = U();
+    const ui = shell(host, cfg.title || 'Huffman-Baum aufbauen', { side: true });
+    const inp = el('input', { type: 'text', value: cfg.text || 'Treffen uns in Eisdiele', size: '26', 'aria-label': 'Text' });
+    const bGo = el('button', { class: 'btn primary' }, 'Baum bauen');
+    const row = el('div', { class: 'viz-ctrl', style: 'border-top:0;border-bottom:1px solid var(--rule)' }, el('label', null, 'Text', inp), bGo);
+    host.insertBefore(row, host.children[1]);
+    const tblEl = el('div');
+    const sumEl = el('div', { class: 'kv' });
+    ui.panel.append(el('h5', null, 'Regel'), el('div', { style: 'font-size:13.5px', html: 'Immer die beiden Bäume mit den <b>kleinsten Häufigkeiten</b> zusammenfassen; der kleinere kommt nach links (bei Gleichstand der ältere). Kante nach links = <b>0</b>, nach rechts = <b>1</b>.' }), el('h5', null, 'Codetabelle'), tblEl, el('h5', null, 'Speicherbedarf'), sumEl);
+    let steps = [];
+    const show = (c) => (c === ' ' ? '␣' : c);
+    function build() {
+      const text = inp.value || 'a';
+      const freq = new Map();
+      [...text].forEach((c) => freq.set(c, (freq.get(c) || 0) + 1));
+      let uid = 0;
+      let forest = [...freq.entries()].sort((a, b) => b[1] - a[1] || (a[0] < b[0] ? -1 : 1)).map(([c, w]) => ({ c, w, id: uid++, order: uid }));
+      steps = [{ forest: forest.slice(), text: `Häufigkeiten zählen: ${forest.length} verschiedene Zeichen, ${text.length} Zeichen insgesamt. Jedes Zeichen ist zunächst ein eigener Baum.` }];
+      while (forest.length > 1) {
+        const sorted = forest.slice().sort((a, b) => a.w - b.w || a.order - b.order);
+        const [x, y] = sorted;
+        const z = { w: x.w + y.w, l: x, r: y, id: uid++, order: uid };
+        forest = forest.filter((t) => t !== x && t !== y).concat([z]);
+        steps.push({ forest: forest.slice(), hl: z.id, text: `Die zwei kleinsten Bäume (${x.w} und ${y.w}) werden zu einem Baum mit ${z.w} zusammengefasst.` });
+      }
+      const root = forest[0];
+      const codes = {};
+      (function walk(t, p) { if (t.c != null) { codes[t.c] = p || '0'; return; } walk(t.l, p + '0'); walk(t.r, p + '1'); })(root, '');
+      const total = [...freq.entries()].reduce((s, [c, w]) => s + w * codes[c].length, 0);
+      steps.push({ forest: [root], codes: true, text: `Fertig. Codes ablesen: von der Wurzel zum Blatt, links = 0, rechts = 1. Die Nachricht braucht <b>${total} Bit</b> statt ${text.length * 8} Bit (8 Bit pro Zeichen).` });
+      tblEl.innerHTML = '<table class="wins"><tr><th>Zeichen</th><th>Anz.</th><th>Code</th></tr>' + [...freq.entries()].sort((a, b) => b[1] - a[1]).map(([c, w]) => `<tr><td>${esc(show(c))}</td><td>${w}</td><td>${codes[c]}</td></tr>`).join('') + '</table>';
+      sumEl.innerHTML = '';
+      const kv = (k, v) => { sumEl.append(el('span', null, k), el('b', null, v)); };
+      kv('Huffman', total + ' Bit');
+      kv('8 Bit je Zeichen', text.length * 8 + ' Bit');
+      kv('pro Zeichen', (total / text.length).toFixed(2).replace('.', ',') + ' Bit');
+      st.reset(steps.length, 0);
+    }
+    function render(k) {
+      const s = steps[k];
+      const S = D().S; const T = D().text;
+      const trees = s.forest;
+      let leafX = 0;
+      const pos = new Map();
+      let maxD = 0;
+      trees.forEach((t, ti) => {
+        (function lay(n, d) {
+          maxD = Math.max(maxD, d);
+          if (n.c != null) { pos.set(n, { x: leafX, d }); leafX += 1; return; }
+          lay(n.l, d + 1); lay(n.r, d + 1);
+          pos.set(n, { x: (pos.get(n.l).x + pos.get(n.r).x) / 2, d });
+        })(t, 0);
+        if (ti < trees.length - 1) leafX += 0.2;
+      });
+      const step = 44; const rowH = 58;
+      const W = leafX * step + 30; const H = (maxD + 1) * rowH + 30;
+      const svg = D().svgRoot(W, H, 'Huffman-Wald');
+      const P = (n) => ({ x: 15 + pos.get(n).x * step + step / 2, y: 22 + pos.get(n).d * rowH });
+      trees.forEach((t) => {
+        (function draw(n, hlTree) {
+          const p = P(n);
+          if (n.c == null) {
+            [[n.l, '0'], [n.r, '1']].forEach(([c, b]) => {
+              const q = P(c);
+              svg.append(S('line', { x1: p.x, y1: p.y + 13, x2: q.x, y2: q.y - 13, stroke: hlTree ? 'var(--blue)' : 'var(--ink-2)', 'stroke-width': hlTree ? 2.2 : 1.3 }));
+              if (s.codes || hlTree) svg.append(T((p.x + q.x) / 2 + (b === '0' ? -8 : 8), (p.y + q.y) / 2, b, { mono: true, size: 12, anchor: 'middle', weight: 700, fill: 'var(--red)' }));
+              draw(c, hlTree);
+            });
+          }
+          svg.append(S('rect', { x: p.x - 19, y: p.y - 13, width: 38, height: 26, rx: n.c != null ? 5 : 13, fill: hlTree ? 'var(--blue-soft)' : n.c != null ? 'var(--sheet)' : 'var(--sheet-2)', stroke: hlTree ? 'var(--blue)' : 'var(--ink)', 'stroke-width': 1.3 }));
+          svg.append(T(p.x, p.y + 1, n.c != null ? `${show(n.c)}:${n.w}` : String(n.w), { mono: true, size: 12, anchor: 'middle', weight: 700 }));
+        })(t, s.hl != null && t.id === s.hl);
+      });
+      ui.stage.innerHTML = '';
+      ui.stage.append(svg);
+      ui.info.innerHTML = s.text;
+    }
+    const st = stepper(ui.ctrl, render);
+    bGo.addEventListener('click', build);
+    inp.addEventListener('keydown', (e) => { if (e.key === 'Enter') build(); });
+    build();
+  }
+
+  window.Viz = { recstack, hanoi, levy, queens, knapsack, sudoku, graphwalk, paths, maze, listops, stack, mice, guess, bst, quadtree, huffman };
 })();

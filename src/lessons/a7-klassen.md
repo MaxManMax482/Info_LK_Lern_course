@@ -541,3 +541,21 @@ class Praxis:
 
 Die Multiplizität `*` (beliebig viele) am Ende bei PATIENT sagt, dass eine Praxis viele Patienten verwaltet.
 ::::
+
+<!-- add-a7-exam -->
+:::exam title="Fehler finden und einordnen" points=3 kind=N
+Der folgende Code soll einen Patienten speichern und seinen Namen ausgeben. Finde drei Fehler und gib jeweils an, ob es ein Syntax-, ein Laufzeit- oder ein logischer Fehler ist.
+```python
+class Patient
+    def __init__(self, name):
+        name = name
+
+    def NameGeben(self):
+    return self.name
+
+p = Patient("Ida")
+print(p.NameGeben())
+```
+--- solution
+Je 1 P: Doppelpunkt nach `class Patient` fehlt (Syntaxfehler). `return self.name` ist nicht eingerückt (Syntaxfehler, IndentationError). `name = name` speichert nichts im Objekt, richtig ist `self.name = name`; beim Aufruf von `NameGeben` gibt es dann einen `AttributeError` (Laufzeitfehler, Ursache ist ein logischer Fehler im Konstruktor).
+:::

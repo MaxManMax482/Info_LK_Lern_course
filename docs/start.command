@@ -1,5 +1,5 @@
 #!/bin/bash
-# macOS: double-click to start the course "Rekursion & Listen".
+# macOS: double-click to start the course "Rekursion, Listen & Baeume".
 cd "$(dirname "$0")" || exit 1
 if [ ! -f start.py ]; then
   echo "start.py not found. Unzip the whole ZIP file first and start from the unzipped folder."
