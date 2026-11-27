@@ -1,5 +1,5 @@
 @echo off
-rem Windows: double-click to start the course "Rekursion & Listen".
+rem Windows: double-click to start the course "Rekursion, Listen & Baeume".
 cd /d "%~dp0"
 if not exist "start.py" (
   echo start.py not found. Unzip the whole ZIP file first and start from the unzipped folder.

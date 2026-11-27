@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Starts the course "Rekursion & Listen" on this computer.
+"""Starts the course "Rekursion, Listen & Bäume" on this computer.
 
 It runs a small web server that only this computer can reach and opens the course
 in your browser. Keep the window open while you work; Ctrl+C stops the server.
@@ -16,7 +16,7 @@ import webbrowser
 HOST = "127.0.0.1"
 PORTS = range(8765, 8776)  # 8765 first, so the address (and your saved progress) stays the same
 HERE = os.path.dirname(os.path.abspath(__file__))
-MARK = "Rekursion &amp; Listen"
+MARK = "Rekursion, Listen &amp; Bäume"
 
 
 class Handler(http.server.SimpleHTTPRequestHandler):
@@ -89,7 +89,7 @@ def main():
 
     url = "http://%s:%d/" % (HOST, port)
     print("")
-    print("  Rekursion & Listen is running at  " + url)
+    print("  Rekursion, Listen & Bäume is running at  " + url)
     print("")
     print("  Keep this window open while you work.")
     print("  To stop: press Ctrl+C here or close the window.")

@@ -724,3 +724,41 @@ Nenne zwei Vorteile und zwei Nachteile einer rekursiven gegenüber einer iterati
 Vorteile: oft kürzer und näher an der mathematischen Definition; natürlich für Probleme, die sich verzweigen (Backtracking, Bäume, Tiefensuche, Listen im Kompositum).
 Nachteile: braucht einen Rahmen pro aktivem Aufruf (Speicher); eine zu tiefe Rekursion führt zum Stapelüberlauf (RecursionError); der Aufrufaufwand macht sie langsamer; baumartige Rekursion berechnet dieselben Teilprobleme eventuell viele Male neu (Fibonacci).
 :::
+
+<!-- add-b1-exam -->
+:::exam title="Fakultät aus der iterativen Fassung (Klausur einer anderen Schule)" points=5 kind=P:3,N:2
+```python
+def fak(n):
+    ergebnis = 1
+    while n > 1:
+        ergebnis = ergebnis * n
+        n = n - 1
+    return ergebnis
+```
+a) Schreibe eine rekursive Python-Funktion mit demselben Ergebnis. (3 P)
+b) Entscheide begründet, ob deine Funktion endrekursiv ist. (2 P)
+--- solution
+a)
+```python
+def fak(n):
+    if n <= 1:          # robust auch für n = 0 und negative n (1 P)
+        return 1
+    return n * fak(n - 1)   # (2 P)
+```
+Mit `if n == 0` liefe die Funktion für negative Zahlen endlos (in einer echten Korrektur angestrichen).
+b) Nicht endrekursiv: Nach der Rückkehr von `fak(n - 1)` wird noch mit `n` multipliziert (1 P). Endrekursiv wäre `fak_end(n, akku)` mit `return fak_end(n - 1, akku * n)`. Python legt aber auch dann für jeden Aufruf einen neuen Rahmen an; der Vorteil „kein zusätzlicher Speicher“ gilt nur für Sprachen, die Endrekursion optimieren (1 P).
+:::
+
+:::exam title="Summe von x bis y" points=3 kind=S
+Gib in Pseudocode eine rekursive Methode `SummeVonBis(x, y)` an, die x + (x + 1) + … + y berechnet (für x > y: 0), und gib die Aufrufe für `SummeVonBis(3, 5)` an.
+--- solution
+```pseudo
+methode GANZZAHL SummeVonBis(x, y)
+  falls x > y dann
+    return 0
+  endefalls
+  return x + SummeVonBis(x + 1, y)
+endemethode
+```
+(2 P.) SummeVonBis(3, 5) → SummeVonBis(4, 5) → SummeVonBis(5, 5) → SummeVonBis(6, 5) liefert 0; zurück: 5, 9, **12** (1 P).
+:::

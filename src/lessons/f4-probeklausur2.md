@@ -1,7 +1,7 @@
 ---
-id: e4
-num: E4
-part: E
+id: f4
+num: F4
+part: F
 title: Probeklausur 2
 short: Probeklausur 2
 lead: Eine zweite vollständige Probeklausur, diesmal zu den neuen Themen Stapel (II.5) und Bäume (III), mit Rekursion aus Kapitel I. 60 Punkte, 90 Minuten, auf Papier. Jede Aufgabe hat eine Musterlösung mit einer Punkteverteilung. Danach kannst du deinen Code mit den Python-Blöcken am Ende prüfen.
@@ -14,6 +14,10 @@ goals:
 ---
 
 ## [intro] So schreibst du diese Klausur
+
+:::note title="Länger als die echte Klausur"
+Die echte Klausur hat 40 BE in 60 Minuten plus 20 Minuten Einlese- und Überarbeitungszeit (siehe [Probeklausur 3](#f5)). Diese Probeklausur ist mit 60 Punkten und 90 Minuten länger und deckt nur einen Teil der Kapitel ab; nimm sie als ausführliche Übung.
+:::
 
 1. Nimm Papier und Stift, leg deine Unterlagen weg und stell einen Timer auf **90 Minuten**.
 2. Bearbeite Aufgabe 1 bis 3, ohne eine Musterlösung zu öffnen. Pseudocode in der Notation deines Kurses und Python sind beide erlaubt, außer eine Aufgabe sagt etwas anderes.

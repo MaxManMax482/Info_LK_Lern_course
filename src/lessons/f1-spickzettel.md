@@ -1,14 +1,14 @@
 ---
-id: e1
-num: E1
-part: E
+id: f1
+num: F1
+part: F
 title: Spickzettel und Glossar
 short: Spickzettel
-lead: Alles aus den Kapiteln I bis III auf einer Seite. Jedes Thema steht mit seiner Idee, seinem Muster in Pseudocode und Python und den Fehlern, die Punkte kosten. Das Glossar am Ende erklärt jeden Fachbegriff des Kurses. Nutz die Seite zum Wiederholen; jeder Abschnitt verweist auf die Lektion, in der das Thema ausführlich erklärt ist.
+lead: Alles aus den Kapiteln I, II, III und VII auf einer Seite, dazu das Klausurformat, die Operatoren und was deine Lehrkraft zur Klausur angekündigt hat. Jedes Thema steht mit seiner Idee, seinem Muster in Pseudocode und Python und den Fehlern, die Punkte kosten. Das Glossar am Ende erklärt jeden Fachbegriff des Kurses. Nutz die Seite zum Wiederholen; jeder Abschnitt verweist auf die Lektion, in der das Thema ausführlich erklärt ist.
 minutes: 45
-uses: [b1, b2, b3, b4, c1, c2, c3, c4, c5, d1, d2, d3]
+uses: [b1, b2, b3, b4, c1, c2, c3, c4, c5, d1, d2, d3, d4, d5, e1, e2, e3]
 goals:
-  - das Muster jedes Algorithmus aus den Kapiteln I bis III abrufen und aus dem Gedächtnis aufschreiben
+  - das Muster jedes Algorithmus aus den Kapiteln I bis III und VII abrufen und aus dem Gedächtnis aufschreiben
   - jedem Fachbegriff seine Bedeutung zuordnen
   - die typischen Fehler kennen und wissen, wie man sie vermeidet
 ---
@@ -289,6 +289,88 @@ Was gibt ein ABSCHLUSS bei `HöheGeben()` zurück, wenn die Höhe als größte T
 Ein Blatt (Knoten mit zwei Abschlüssen) soll Höhe 0 haben: 1 + max(−1, −1) = 0. Gibt der Abschluss 0 zurück, zählt die Methode die Ebenen statt der Kanten.
 :::
 
+## [logic] III.4 Binärbaum durchlaufen ([D4](#d4))
+
+- **Pre / In / Post** = vor / zwischen / nach den beiden Teilbäumen: Preorder Knoten–links–rechts, Inorder links–Knoten–rechts, Postorder links–rechts–Knoten. Postorder leitet man aus dem Namen her.
+- **Wofür:** Inorder → sortierte Ausgabe; Preorder → Baum sichern und identisch wiederherstellen, Struktur eingerückt ausgeben (`StrukturAusgeben(tiefe)`); Postorder (Vertiefung) → Wert eines Termbaums.
+- **Keine Bedingung nötig**, weil jeder Knoten besucht wird; das Ende übernimmt der ABSCHLUSS.
+- **Zählen statt Ausgeben:** KNOTEN `1 + links + rechts` (ggf. nur zählen, wenn die Daten passen), ABSCHLUSS 0. Das Alter hat nichts mit der Ordnung nach der ID zu tun → alle Knoten besuchen.
+- Inorder-Ausgabe neu eingefügt → entartete Kette; Preorder-Ausgabe neu eingefügt → derselbe Baum.
+
+## [logic] III.5 Datenkomprimierung ([D5](#d5))
+
+- **Quadtree:** Bereich einfarbig → Blatt (S/W); sonst grauer Knoten G mit **vier** Nachfolgern in der Reihenfolge **oben links, oben rechts, unten rechts, unten links**; rekursiv bis einfarbig (spätestens 1×1). **Verlustfrei**, weil jedes Pixel in genau einem Blatt liegt.
+- **Speicher:** 2 Bit pro Knoten (S, W, G). Einstieg: 21 Knoten = 42 Bit statt 64 Bit. Knotenanzahl : Pixelanzahl ist **nicht** der Kompressionsfaktor. Gut bei großen einfarbigen Flächen, schlecht bei feinen Mustern (Schachbrett: 85 Knoten = 170 Bit).
+- **Unvollständig:** ein grauer Knoten ohne Nachfolger; dieser Bereich lässt sich nicht dekomprimieren.
+- **Huffman (Vertiefung):** immer die zwei kleinsten Häufigkeiten zusammenfassen, links 0, rechts 1; präfixfrei, daher keine Trennzeichen; Codelängen hängen nur von den Häufigkeiten ab. „Treffen uns in Eisdiele“: 79 Bit, ≈ 3,43 Bit je Zeichen.
+
+## [logic] VII.1 Wasserfall und agil ([E1](#e1))
+
+- **Wasserfall:** Phasen nacheinander, jede abgeschlossen vor der nächsten (Analyse mit Lasten- und Pflichtenheft → Entwurf → Implementierung und Komponententest → Gesamttest und Abnahme → Installation und Wartung). **Erweitert:** gezieltes Zurückgehen, kostet trotzdem Zeit und Geld.
+- **Agil:** Iterationen (z. B. 2 Wochen), jede liefert einen Prototyp; Backlog mit priorisierten **User-Storys** (Nutzersicht, ohne Fachbegriffe) → **Tasks** (Entwicklersicht, mit Fachbegriffen); Project Board, Stand-up (≤ 7 min, drei Fragen), Pair Programming (Driver/Navigator), Review, Retrospektive; Agiles Manifest.
+- **Wann was:** feste, klare Anforderungen, kurze Laufzeit, sicherheitskritisch → Wasserfall. Unklare oder sich ändernde Anforderungen, Nutzerrückmeldung wichtig → agil.
+- **Klausur:** keine Abfrage der Phasen, sondern Vor- und Nachteile und Anwendungsaufgaben (warum ungeeignet, Verbesserungen, begründet entscheiden).
+
+## [logic] VII.2 Testen und Prototyping ([E2](#e2))
+
+- **Fehlerarten:** Kompilierzeit-, Laufzeit-, logischer Fehler; logische sind am schwersten zu finden (keine Fehlermeldung).
+- **Testfälle:** erwartetes Ergebnis vorher festlegen; Sonderfälle leer, ein Element, mehrere, Anfang, Ende, nicht vorhanden, doppelt.
+- **Automatisierte Tests** (Testklasse wie LISTENTEST, `unittest`, `assert`) nach jeder Änderung wiederholen (Regressionstest).
+- **Prototyping:** in Iterationen lauffähige, getestete Zwischenstände; Vorteile: früh Vorzeigbares, Feedback, Fehler früh und leicht zu finden, Blick auf das Wesentliche.
+
+## [logic] Entwurfsmuster ([E3](#e3))
+
+- **Entwurfsmuster:** bewährte, wiederverwendbare Lösungsschablone für ein wiederkehrendes Entwurfsproblem; gemeinsames Vokabular, erprobt, wartbar.
+- **Kompositum:** Komponente (abstrakt), Kompositum, Blatt, Klient. Vorteil: keine Prüfung auf `nichts`, das Blatt beendet die Rekursion.
+- **Trennung von Struktur und Daten:** KNOTEN → abstraktes DATENELEMENT ← PATIENT, HANDBALLSPIEL …; Wiederverwendung, unabhängige Änderung, Datenschutz.
+- **MVC:** Model (Daten, Logik), View (Darstellung), Controller (Eingaben); Trennung nach Aufgabenbereichen.
+
+## [logic] Was die Lehrkraft zur Klausur angekündigt hat
+
+| Thema | Schwerpunkt |
+|---|---|
+| Rekursion | auch als **eigene Aufgabe ohne Liste oder Baum**, damit man dort unabhängig von Bäumen Punkte holen kann |
+| Listen | vor allem das **Warum**: Trennung von Struktur und Daten (abstraktes DATENELEMENT im Hintergrund), keine Ende-Referenz nötig (Rekursion), Kompositum spart die Prüfungen auf `nichts`; FIFO/LIFO mit je drei Alltagsbeispielen |
+| Stapel | unsicher, ob er drankommt |
+| Bäume | Einfügen und Suchen mit Implementierung; **Preorder und Inorder** und wofür; Postorder nur aus dem Namen herleiten; Begriffe Höhe/Ebene (ab 0), vollständig, balanciert, entartet |
+| Datenkomprimierung | **Quadtree** zeichnen oder erklären, **kein Huffman-Baum** |
+| Softwareentwicklung | oberflächlich: Vor- und Nachteile Wasserfall/agil, was wann; **Anwendungsaufgabe** statt Phasenabfrage |
+
+Die Klausur besteht dabei aus eigenen Teilaufgaben zu Rekursion, Liste und Baum.
+
+## [logic] Klausurformat und Bewertung
+
+**Format:** 40 BE, 60 Minuten Bearbeitung plus 20 Minuten Einlese- und Überarbeitungszeit. Ungefähr 60 % Text- und Diagrammaufgaben, 20 % Python, 20 % Pseudocode. Code in Python oder in Python-artigem Pseudocode, wenn nichts anderes verlangt ist. Die äußere Form geht in die Bewertung ein.
+
+Was Lehrkräfte in korrigierten Klausuren angestrichen haben:
+
+1. **Strings in Objektdiagrammen in Anführungszeichen**, Referenzen als Pfeile, nicht als Attributwert.
+2. **Multiplizitäten** an jeder Assoziation (sonst −½ BE).
+3. Sequenzdiagramm: **Akteur als Strichmännchen**; bei Kompositum **alle** Knoten und den Abschluss als eigene Lebenslinien; Rückgaben gestrichelt **mit Wert**.
+4. **Aussagekräftige Methodennamen**.
+5. **Rekursionsende robust**: `n <= 1` statt `n == 0`, wenn negative Eingaben möglich sind.
+6. **`return`** vor dem rekursiven Aufruf nicht vergessen.
+7. **Sonderfälle**: leere Liste (Division durch 0); 0 als Ergebnis für „leer“ ist falsch, wenn 0 ein echter Wert sein kann (Temperatur) → `nichts`.
+8. **Vollständige Sätze**; bei „Bewerten / Beurteilen / Stellung nehmen“ ein **klares Urteil**.
+9. Rand einhalten, sauber schreiben, im Zweifel neu schreiben.
+10. Fachlich passende Klassennamen (DRUCKWERT, nicht DRUCKSENSOR, wenn ein Messwert gemeint ist).
+
+## [logic] Operatoren
+
+| Operator | Was erwartet wird |
+|---|---|
+| Nennen, Geben Sie an | Fakten ohne Begründung (z. B. Ausgabe eines Durchlaufs) |
+| Beschreiben | Sachverhalt strukturiert in eigenen Worten (z. B. einen Algorithmus) |
+| Erklären, Erläutern | mit Begründung und Zusammenhang, gern mit Beispiel |
+| Begründen | eine Aussage mit Argumenten stützen (warum Liste statt Feld) |
+| Entscheiden Sie begründet | eine klare Entscheidung **und** ihre Begründung |
+| Bewerten, Beurteilen, Nehmen Sie Stellung | Kriterien abwägen und ein **Urteil** formulieren |
+| Vergleichen, Stellen Sie gegenüber | Gemeinsamkeiten **und** Unterschiede |
+| Analysieren | Code oder Diagramm untersuchen und die Funktionsweise herausarbeiten |
+| Berechnen | Rechenweg nachvollziehbar angeben |
+| Zeichnen, Modellieren, Stellen Sie dar | normgerechtes Diagramm |
+| Implementieren, Geben Sie in Pseudocode an | lauffähiger bzw. eindeutiger Code mit allen nötigen Methoden |
+
 ## [logic] Diagramme in der Klausur
 
 | Diagramm | Muss enthalten | Typische Punktverluste |
@@ -320,6 +402,13 @@ Und für Stapel und Bäume:
 13. Höhe und Anzahl der Ebenen verwechselt; 2ⁿ − 1 mit 2ⁿ verwechselt ([D1](#d1)).
 14. Beim Einfügen die Zuweisung `linkerNf = linkerNf.Einfügen(d)` oder das `return selbst` vergessen ([D3](#d3)).
 15. Bei `TiefeGeben` zu −1 noch 1 addiert ([D3](#d3)).
+
+Und für die neuen Kapitel:
+
+16. Quadtree: Nachfolger in falscher Reihenfolge oder einen einfarbigen Bereich weiter geteilt; grauer Knoten mit weniger als vier Nachfolgern ([D5](#d5)).
+17. Knotenanzahl und Pixelanzahl als Kompressionsfaktor angegeben (2 Bit pro Knoten vergessen) ([D5](#d5)).
+18. Bei Wasserfall/agil nur Begriffe aufgezählt statt auf das beschriebene Projekt bezogen; bei „Entscheide dich“ kein klares Urteil ([E1](#e1)).
+19. Testfälle ohne erwartetes Ergebnis oder ohne Sonderfall „leer“ ([E2](#e2)).
 
 ## [intro] Glossar
 
@@ -386,4 +475,21 @@ Die englischen Begriffe helfen dir, Pythons Fehlermeldungen und Dokumentation zu
 | **entartet / vollständig / balanciert** | degenerate / perfect / balanced | Kette / alle Ebenen voll / Höhenunterschied der Teilbäume höchstens 1 | D1 |
 | **Inorder / Preorder / Postorder** | in-order / pre-order / post-order traversal | Durchlaufreihenfolgen links–Knoten–rechts / Knoten zuerst / Knoten zuletzt | D2 |
 | **BAUMELEMENT** | tree element | abstrakte Komponente des Baum-Kompositums | D3 |
+| **Durchlauf, Traversierung** | traversal | jeden Knoten eines Baums genau einmal besuchen | D4 |
+| **StrukturAusgeben** | – | Preorder-Ausgabe, eingerückt nach Tiefe | D4 |
+| **Termbaum** | expression tree | Rechenterm als Baum, Zahlen in den Blättern | D4 |
+| **verlustfreie Kompression** | lossless compression | Original lässt sich exakt wiederherstellen | D5 |
+| **Quadtree** | quadtree | Baum, dessen innere Knoten genau vier Nachfolger haben; zerlegt ein Bild in Viertel | D5 |
+| **Huffman-Code, präfixfrei** | Huffman code, prefix-free | kurze Codes für häufige Zeichen; kein Code ist Anfang eines anderen | D5 |
+| **Wasserfallmodell** | waterfall model | Phasen nacheinander, jede abgeschlossen vor der nächsten | E1 |
+| **Lastenheft / Pflichtenheft** | requirements / specification | was der Kunde will / wie der Auftragnehmer es umsetzt | E1 |
+| **agil, Iteration, Prototyp** | agile, iteration, prototype | in festen Zeitfenstern lauffähige Zwischenstände entwickeln | E1, E2 |
+| **Backlog, User-Story, Task** | backlog, user story, task | priorisierte Anforderungen; Anforderung aus Nutzersicht; Arbeitspaket aus Entwicklersicht | E1 |
+| **Stand-up, Review, Retrospektive** | stand-up, review, retrospective | Kurzbesprechung; Vorstellen der Ergebnisse; Rückblick auf den Arbeitsprozess | E1 |
+| **Pair Programming (Driver, Navigator)** | pair programming | zu zweit programmieren: einer schreibt, einer prüft und lenkt | E1 |
+| **Kompilierzeit-, Laufzeit-, logischer Fehler** | syntax, runtime, logic error | Fehler vor dem Start / Absturz während des Laufs / falsches Ergebnis ohne Meldung | E2 |
+| **Testfall, Regressionstest** | test case, regression test | Eingabe mit erwartetem Ergebnis; alle Tests nach jeder Änderung wiederholen | E2 |
+| **Test-Driven Development** | TDD | erst der Test, dann der Code | E2 |
+| **Entwurfsmuster** | design pattern | bewährte Lösungsschablone für ein wiederkehrendes Entwurfsproblem | E3 |
+| **Model, View, Controller** | MVC | Daten und Logik, Darstellung, Eingaben getrennt | E3 |
 | **GANZZAHL, KOMMAZAHL, ZEICHENKETTE, WAHRHEITSWERT** | int, float, str, bool | Datentypen in der Notation deines Kurses | A1 |

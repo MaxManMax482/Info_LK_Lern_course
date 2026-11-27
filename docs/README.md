@@ -1,8 +1,8 @@
-# Rekursion & Listen – offline version
+# Rekursion, Listen & Bäume – offline version
 
 Interactive course for Informatik Q12 (Kurs 2INF1): Python from zero, Rekursion, Listen,
-Stapel, Bäume and exam preparation. 26 lessons, 128 Python blocks with automatic checks, quizzes,
-exam tasks and step-by-step visualisations. The course itself is in German.
+Stapel, Bäume, Datenkomprimierung, Softwareentwicklung and exam preparation. 33 lessons, 158 Python
+blocks with automatic checks, quizzes, exam tasks, three mock exams and step-by-step visualisations. The course itself is in German.
 
 This folder is the complete course: the unzipped offline package, or the `docs/` folder
 of the GitHub repository. It runs on your own computer and needs no internet connection.

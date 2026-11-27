@@ -154,6 +154,11 @@ Stapel werden immer dann gebraucht, wenn Objekte in **umgekehrter Reihenfolge** 
 - **Aufrufstapel**: jede Rekursion (siehe oben).
 - **Klammerausdrücke** prüfen und auswerten.
 
+<!-- add-c5-key -->
+:::key title="Die Standardbeispiele"
+Deine Lehrkraft hat angekündigt, dass ein Realweltbezug gefragt werden kann: „Überlegt euch die drei Standardbeispiele.“ **Stapel (LIFO):** Teller- oder Papierstapel, Rückgängig im Editor und Zurück im Browser, der Aufrufstapel bei Methodenaufrufen und Rekursion. **Warteschlange (FIFO):** Wartezimmer, Druckaufträge, Kasse oder Ticketsystem. Ob der Stapel in der ersten Klausur vorkommt, war sie selbst nicht sicher.
+:::
+
 ### Klammern prüfen
 
 Ist `(3 + [4 * (2 - 1)]) * {5 - 2}` korrekt geklammert? Jede schließende Klammer muss zur **zuletzt geöffneten, noch offenen** Klammer passen. „Zuletzt geöffnet“ ist genau das Stapelprinzip:
@@ -1324,6 +1329,98 @@ Prüfe am Anfang, ob jede Zahl von 1 bis n genau einmal vorkommt: `sorted(reihen
 Der Gang ist ein Stapel, die Simulation ist dieselbe wie bei den Waggons: ablegen, bis die gewünschte Maus oben liegt, dann herunternehmen. Jeder Zweikampf gehört zu genau einem dieser Schritte: Beim Ablegen gewinnt die neue Maus gegen die obere, beim Herunternehmen gewinnt die gehende gegen die nachfolgende.
 :::
 
+<!-- add-c5-py -->
+## [python] Vertiefung: Umgekehrte Polnische Notation
+
+In der UPN (Postfix-Schreibweise) steht der Operator **nach** seinen beiden Operanden: `(3 + 4) · 5` wird zu `3 4 + 5 *`. Ausgewertet wird von links nach rechts mit einem Stapel: Eine Zahl wird abgelegt; ein Operator nimmt die zwei obersten Zahlen, rechnet und legt das Ergebnis wieder ab. Klammern braucht man nicht. Die Postorder eines Termbaums ([D4](#d4)) ist genau die UPN.
+
+:::exercise id=c5-upn title="UPN mit einem Stapel auswerten" level=2 extra=1
+Schreibe `UPNAuswerten(ausdruck)` mit dem gegebenen `Stapel`. Ist der Ausdruck fehlerhaft (zu wenige Operanden oder am Ende mehr als eine Zahl übrig), gib `None` zurück.
+--- starter
+class Stapel:
+    def __init__(self):
+        self.elemente = []
+
+    def VorneEinfuegen(self, d):
+        self.elemente.append(d)
+
+    def AnfangEntfernen(self):
+        if not self.elemente:
+            return None
+        return self.elemente.pop()
+
+
+def UPNAuswerten(ausdruck):
+    # ausdruck: Zeichenkette wie "3 4 + 5 *", Zahlen und + - * / durch Leerzeichen getrennt
+    pass
+
+
+print(UPNAuswerten("3 4 + 5 *"), UPNAuswerten("5 8 2 / + 9 6 - *"))
+--- solution
+class Stapel:
+    def __init__(self):
+        self.elemente = []
+
+    def VorneEinfuegen(self, d):
+        self.elemente.append(d)
+
+    def AnfangEntfernen(self):
+        if not self.elemente:
+            return None
+        return self.elemente.pop()
+
+
+def UPNAuswerten(ausdruck):
+    # ausdruck: Zeichenkette wie "3 4 + 5 *", Zahlen und + - * / durch Leerzeichen getrennt
+    s = Stapel()
+    for t in ausdruck.split():
+        if t in "+-*/":
+            b = s.AnfangEntfernen()
+            a = s.AnfangEntfernen()
+            if a is None or b is None:
+                return None
+            if t == "+":
+                s.VorneEinfuegen(a + b)
+            elif t == "-":
+                s.VorneEinfuegen(a - b)
+            elif t == "*":
+                s.VorneEinfuegen(a * b)
+            else:
+                s.VorneEinfuegen(a / b)
+        else:
+            s.VorneEinfuegen(float(t))
+    ergebnis = s.AnfangEntfernen()
+    if s.AnfangEntfernen() is not None:
+        return None
+    return ergebnis
+
+
+print(UPNAuswerten("3 4 + 5 *"), UPNAuswerten("5 8 2 / + 9 6 - *"))
+--- tests
+@test("Beispiele")
+def _():
+    eq(UPNAuswerten("3 4 + 5 *"), 35, "(3 + 4) · 5")
+    eq(UPNAuswerten("5 8 2 / + 9 6 - *"), 27, "Termbaum aus D4")
+    eq(UPNAuswerten("2 7 4 - * 1 +"), 7, "2 · (7 − 4) + 1")
+    eq(UPNAuswerten("42"), 42, "eine Zahl")
+
+@test("Reihenfolge bei - und /: erst der ältere Wert")
+def _():
+    eq(UPNAuswerten("10 4 -"), 6, "10 − 4")
+    eq(UPNAuswerten("12 3 /"), 4, "12 : 3")
+
+@test("Fehlerhafte Ausdrücke liefern None")
+def _():
+    eq(UPNAuswerten("3 +"), None, "zu wenige Operanden")
+    eq(UPNAuswerten("3 4"), None, "zu viele Zahlen")
+--- hint
+Teile den Ausdruck mit `ausdruck.split()` in Zahlen und Operatoren.
+--- hint
+Bei einem Operator kommt zuerst der **rechte** Operand vom Stapel, dann der linke: bei `10 4 -` erst 4, dann 10.
+--- explain
+Der Stapel speichert die Zwischenergebnisse, deren Operator noch kommt. Weil der zuletzt berechnete Wert als erster gebraucht wird, passt LIFO genau.
+:::
+
 ## [exam] Klausurtraining
 
 :::exam title="LIFO und FIFO" points=3
@@ -1401,4 +1498,11 @@ Stapel nach jeder Klammer (oben rechts): `{` → `{[` → `{[(` → `)` passt zu
 Begründe, warum ein Stapel aus Sicht der behandelnden Ärztin eine geeignete Struktur für die Behandlungsdaten einer Patientenakte ist. Nenne einen Nachteil.
 --- solution
 Die neueste Behandlung liegt immer oben und wird als erste gesehen, die Akte wird also in umgekehrter zeitlicher Reihenfolge gelesen; das gibt sofort einen Überblick über den aktuellen Stand. Ältere Einträge bleiben vollständig darunter erhalten. Nachteil: An ältere Einträge kommt man nur über alle neueren hinweg (z. B. eine bestimmte alte Behandlung suchen), und ein Eintrag in der Mitte lässt sich nicht direkt ändern oder entfernen.
+:::
+
+<!-- add-c5-exam -->
+:::exam title="Infix und UPN" points=3 kind=N extra=1
+a) Schreibe `2 · (7 − 4) + 1` in UPN. b) Gib den Stapelinhalt nach jedem Zeichen bei der Auswertung von `3 4 + 5 *` an. (je 1,5 P)
+--- solution
+a) `2 7 4 - * 1 +`. b) [3] → [3, 4] → [7] → [7, 5] → [35] (oberstes Element rechts).
 :::

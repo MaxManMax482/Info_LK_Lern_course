@@ -88,6 +88,12 @@ A{blue}(B(E, F(K)), C, D(G, H, I))
 Die **Höhe** zählt **Kanten**, die Anzahl der **Ebenen** zählt **Knotenschichten**. Ein Baum der Höhe 3 hat 4 Ebenen (0, 1, 2, 3); ein Baum aus nur einer Wurzel hat Höhe 0 und eine Ebene. Abituraufgaben sprechen meist von **Ebenen**. Lies genau, wonach gefragt ist, und schreib dazu, wie du zählst.
 :::
 
+<!-- add-d1-note -->
+:::note title="So zählt deine Lehrkraft"
+Die Ebenen werden **ab 0** nummeriert. „Der Baum hat die Höhe 2“ heißt: Der tiefste Knoten braucht zwei Kanten bis zur Wurzel und liegt auf Ebene 2. Für die erste Klausur ist das laut Lehrkraft weniger wichtig, fürs Abitur aber entscheidend.
+:::
+
+
 ### Ein Baum ist ein besonderer Graph
 
 Ein Baum ist ein **Graph** (B3) mit besonderen Eigenschaften:
@@ -657,4 +663,24 @@ a) `7(3(1,5),11(9,13))`  b) `5(2(1,),8(,9(,10)))`  c) `1(,3(2,))`
 - a) **vollständig** (drei volle Ebenen, 7 Knoten) und damit balanciert; nicht entartet.
 - b) **nicht balanciert**: Bei 8 ist der linke Teilbaum leer (Höhe −1), der rechte (9, 10) hat Höhe 1, Unterschied 2. Nicht entartet (5 hat zwei Nachfolger), nicht vollständig.
 - c) **entartet**: Jeder Knoten hat höchstens einen Nachfolger. Nicht balanciert (bei 1: links −1, rechts 1).
+::::
+
+<!-- add-d1-exam -->
+::::exam title="Höhe, Ebene, Tiefe" points=3 kind=N
+In einen leeren geordneten Binärbaum werden 8, 4, 12, 2, 6, 14, 5, 7, 13 eingefügt. Gib a) die Höhe des Baums, b) die Ebenen der Knoten 5 und 13, c) die Anzahl der Ebenen und die Zahl der Knoten an, die auf so vielen Ebenen höchstens Platz hätten.
+--- solution
+:::diagram bintree
+ebenen: ja
+8(4(2,6(5,7)),12(,14(13,)))
+:::
+a) Höhe 3. b) 5 und 13 liegen beide auf Ebene 3. c) 4 Ebenen, 2⁴ − 1 = 15 Knoten (je 1 P).
+::::
+
+::::exam title="Formen erkennen II" points=3 kind=N
+Entscheide jeweils begründet, ob der Baum vollständig, balanciert oder entartet ist: (i) der Baum aus der vorigen Aufgabe, (ii) der Baum aus dem Einfügen von 50, 30, 70, 20, 40, 60, 80, 35, (iii) der Baum aus dem Einfügen von 1, 2, 3, 4.
+--- solution
+:::diagram bintree
+50(30(20,40(35,)),70(60,80))
+:::
+(i) Weder vollständig noch balanciert: Beim Knoten 12 ist der linke Teilbaum leer (Höhe −1), der rechte hat Höhe 1; nicht entartet, weil 8, 4 und 6 zwei Nachfolger haben (1 P). (ii) Balanciert (an jedem Knoten Höhenunterschied höchstens 1), nicht vollständig, weil Ebene 3 nicht voll ist (1 P). (iii) Entartet: Jeder Knoten hat höchstens einen Nachfolger, der Baum ist eine Kette, Suchen dauert wie in einer Liste (1 P).
 ::::

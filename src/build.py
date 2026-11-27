@@ -22,9 +22,12 @@ PARTS = [
     {"id": "A", "letter": "A", "title": "Python von null", "color": "#2445b5", "desc": "Alles, was du in Python brauchst, um die Kursthemen umzusetzen: Werte, Entscheidungen, Schleifen, Funktionen, Listen, Klassen, Referenzen, Vererbung.", "lessons": []},
     {"id": "B", "letter": "B", "title": "Rekursion", "color": "#6d3fc0", "desc": "Rekursion, Backtracking, Graphen und Tiefensuche, optimale Lösungen mit Tiefensuche.", "lessons": []},
     {"id": "C", "letter": "C", "title": "Listen", "color": "#c8322b", "desc": "Warteschlange, Trennung von Struktur und Daten, einfach verkettete Liste, das Entwurfsmuster Kompositum und der Stapel.", "lessons": []},
-    {"id": "D", "letter": "D", "title": "Bäume", "color": "#0b7a75", "desc": "Fachbegriffe rund um Bäume, der geordnete Binärbaum, Suchen und Einfügen, Aufwand und die Implementierung mit dem Kompositum.", "lessons": []},
-    {"id": "E", "letter": "E", "title": "Klausurvorbereitung", "color": "#a86a0b", "desc": "Spickzettel, gemischte Aufgaben über alle Themen und zwei komplette Probeklausuren mit Musterlösungen.", "lessons": []},
+    {"id": "D", "letter": "D", "title": "Bäume", "color": "#0b7a75", "desc": "Fachbegriffe rund um Bäume, der geordnete Binärbaum, Suchen und Einfügen, die Implementierung mit dem Kompositum, Durchläufe und Datenkomprimierung mit Quadtrees.", "lessons": []},
+    {"id": "E", "letter": "E", "title": "Softwareentwicklung", "color": "#b0306a", "desc": "Wasserfallmodell und agile Methoden, Testen und Prototyping, Entwurfsmuster im Überblick.", "lessons": []},
+    {"id": "F", "letter": "F", "title": "Klausurvorbereitung", "color": "#a86a0b", "desc": "Spickzettel, gemischte Aufgaben und Anwendungsaufgaben über alle Themen, drei Probeklausuren mit Musterlösungen und zwei Projekte von Grund auf.", "lessons": []},
 ]
+
+KINDS = {"N": ("Text", "Erklären, angeben, zeichnen, berechnen"), "P": ("Python", "Implementieren in Python"), "S": ("Pseudocode", "Implementieren in Pseudocode")}
 
 PHASES = {"logic": "Logik", "bridge": "Brücke", "python": "Python", "exam": "Klausurtraining", "intro": "Überblick"}
 
@@ -184,6 +187,8 @@ class Builder:
             "id": ex_id, "lesson": L["id"], "label": f"{L['num']}.{L['_exn']}", "title": attrs.get("title", "Python-Block"),
             "level": int(attrs.get("level", 1)), "task": self.render_body(task.strip(), L), **d,
         }
+        if "extra" in attrs:
+            ex["extra"] = True
         if not ex["solution"] or not ex["tests"]:
             raise SystemExit("Exercise without solution/tests: " + ex_id)
         self.exercises[ex_id] = ex
@@ -221,7 +226,22 @@ class Builder:
         pts = attrs.get("points")
         title = attrs.get("title", "Klausuraufgabe")
         ph = f'<span class="x-pts">{html.escape(pts)} {"Punkt" if pts == "1" else "Punkte"}</span>' if pts else ""
-        return (f'<div class="exam"><div class="exam-head"><span class="x-tag">Klausuraufgabe</span><span class="x-title">{html.escape(title)}</span>{ph}</div>'
+        badges = ""
+        kinds = [k for k in attrs.get("kind", "").split(",") if k]
+        for k in kinds:
+            k, _, n = k.partition(":")
+            if k not in KINDS:
+                raise SystemExit(f"Unknown exam kind {k} in {L['id']}")
+            badges += f'<span class="x-kind k-{k}" title="{KINDS[k][1]}">{KINDS[k][0]}</span>'
+            share = int(n) if n else (int(pts) if pts and pts.isdigit() and len(kinds) == 1 else 0)
+            if "extra" not in attrs:
+                self.stats.setdefault("kinds", {}).setdefault(k, 0)
+                self.stats["kinds"][k] += share
+        extra = ""
+        if "extra" in attrs:
+            extra = '<span class="x-extra" title="Kam im Unterricht vor, laut Lehrkraft aber nicht in der 1. Klausur">Vertiefung</span>'
+        cls = "exam extra" if extra else "exam"
+        return (f'<div class="{cls}"><div class="exam-head"><span class="x-tag">Klausuraufgabe</span><span class="x-title">{html.escape(title)}</span>{badges}{extra}{ph}</div>'
                 f'<div class="exam-body">{self.render_body(task.strip(), L)}</div>'
                 f'<div class="exam-sol"><div class="s-title">Musterlösung</div>{self.render_body(sol.strip(), L)}</div></div>')
 
@@ -326,6 +346,8 @@ class Builder:
         for name in CM_FILES:
             shutil.copyfile(os.path.join(VENDOR, name), os.path.join(OUT, "lib", "codemirror", name))
         print(f"Built {len(self.lessons)} lessons, {len(self.exercises)} exercises, {self.stats['quizzes']} quizzes, {self.stats['exams']} exams.")
+        if self.stats.get("kinds"):
+            print("Tagged exam points (without Vertiefung):", self.stats["kinds"])
 
 
 if __name__ == "__main__":

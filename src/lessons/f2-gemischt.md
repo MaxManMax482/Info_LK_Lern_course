@@ -1,18 +1,19 @@
 ---
-id: e2
-num: E2
-part: E
+id: f2
+num: F2
+part: F
 title: Gemischte Aufgaben
 short: Gemischte Aufgaben
-lead: Klausuraufgaben bleiben selten innerhalb einer Lektion. Diese Blöcke verbinden Themen, z. B. eine Breitensuche mit deiner eigenen Warteschlange, eine Wegzählung durch Rekursion mit Rückgabewerten, Rekursion auf einer Kompositum-Liste in einer Richtung, die du noch nicht geübt hast, eine Tiefensuche mit einem Stapel oder einen Baum, der seine Daten in eine Liste schreibt. Jeder Block nennt die Lektionen, auf die er zurückgreift.
+lead: Klausuraufgaben bleiben selten innerhalb einer Lektion. Am Ende stehen sechs Anwendungsaufgaben im Stil echter Klausuren, bei denen ein Kontext gegeben ist und du entscheidest, was passt, und einen Teil implementierst. Diese Blöcke verbinden Themen, z. B. eine Breitensuche mit deiner eigenen Warteschlange, eine Wegzählung durch Rekursion mit Rückgabewerten, Rekursion auf einer Kompositum-Liste in einer Richtung, die du noch nicht geübt hast, eine Tiefensuche mit einem Stapel oder einen Baum, der seine Daten in eine Liste schreibt. Jeder Block nennt die Lektionen, auf die er zurückgreift.
 minutes: 100
-uses: [b1, b3, b4, c1, c2, c4, c5, d3]
+uses: [b1, b3, b4, c1, c2, c4, c5, d3, e3]
 goals:
   - Warteschlange, Graph und Rekursion in einem Programm verbinden
   - rekursive Methoden schreiben, die Rückgabewerte verknüpfen (Wege zählen)
   - entscheiden, an welcher Stelle einer rekursiven Methode die eigene Arbeit passiert (vor oder nach dem rekursiven Aufruf)
   - die Kompositum-Liste wiederverwenden, um andere Strukturen zu bauen
   - den Aufrufstapel einer Rekursion durch einen eigenen Stapel ersetzen
+  - Anwendungsaufgaben lösen, also zu einem Kontext die passende Struktur wählen, modellieren und einen Teil implementieren
 ---
 
 ## [intro] So funktionieren diese Blöcke
@@ -1497,3 +1498,719 @@ c) Reihenfolge **4, 2, 1, 3, 6, 5, 7** (das ist die Preorder des Ergebnisses). D
 4(2(1,3),6(5,7))
 :::
 ::::
+
+## [intro] Anwendungsaufgaben
+
+Bei einer Anwendungsaufgabe ist ein **Kontext** gegeben, und die Teilaufgaben bauen aufeinander auf: Du begründest, welche Struktur oder welches Vorgehen passt, modellierst mit Diagrammen und implementierst einen Teil in Python oder Pseudocode. Aufgabe 1 entspricht im Umfang und Aufbau einer echten Klausuraufgabe (23 BE), angepasst an die Notation deines Kurses.
+
+## [exam] Anwendungsaufgabe 1: Wetterstation
+
+Eine Schulwetterstation misst regelmäßig die Temperatur. Jeder Messwert (TEMPERATURWERT: `wert` in °C, `zeit`) wird in einer einfach verketteten Liste DATENLISTE gespeichert. Für den Betrieb wird stündlich der Durchschnitt aller gespeicherten Werte berechnet. Die bisherige Umsetzung zeigt Anlage 1 (ohne Kompositum, das Listenende ist `nichts`), den Ablauf der Durchschnittsberechnung Anlage 2.
+
+:::diagram classes caption="Anlage 1"
+class DATENLISTE @0,0 | anfang: TEMPERATURWERT; ende: TEMPERATURWERT | HintenEinfügen(t); LängeGeben(): GANZZAHL; DurchschnittGeben(): KOMMAZAHL
+class TEMPERATURWERT @1.6,0 | wert: KOMMAZAHL; zeit: GANZZAHL; nachfolger: TEMPERATURWERT | WertGeben(): KOMMAZAHL; LängeAbHierGeben(): GANZZAHL; SummeAbHierGeben(): KOMMAZAHL
+assoc DATENLISTE -> TEMPERATURWERT : anfang [0..1]
+assoc TEMPERATURWERT -> TEMPERATURWERT : nachfolger [0..1]
+:::
+
+:::diagram seq caption="Anlage 2: DurchschnittGeben() für 2,2 / 2,1 / 2,0 °C"
+actors: Station | dl: DATENLISTE | t1: TEMPERATURWERT | t2: TEMPERATURWERT | t3: TEMPERATURWERT
+Station -> dl: DurchschnittGeben()
+dl -> t1: SummeAbHierGeben()
+t1 -> t2: SummeAbHierGeben()
+t2 -> t3: SummeAbHierGeben()
+t3 --> t2: 2,0
+t2 --> t1: 4,1
+t1 --> dl: 6,3
+dl -> dl: LängeGeben()
+dl --> Station: 2,1
+:::
+
+:::exam title="1 a) Liste statt Feld (C1)" points=2 kind=N
+Die Station speichert nie mehr als 1000 Werte. Begründe, warum trotzdem eine Liste statt eines Felds verwendet wird.
+--- solution
+Die Anzahl der Werte schwankt (Ausfälle, Löschen alter Werte); eine Liste wächst und schrumpft passend, ein Feld reserviert immer 1000 Plätze und hat Lücken (1 P). Vorne löschen und hinten einfügen geht ohne Verschieben aller Werte (1 P).
+:::
+
+:::exam title="1 b) Durchschnitt implementieren (C3)" points=6 kind=P
+Implementiere in Python `DurchschnittGeben()` in DATENLISTE und die dafür nötige rekursive Methode `SummeAbHierGeben()` in TEMPERATURWERT nach Anlage 1 und 2. `LängeGeben()` ist vorhanden. Achte auf den Sonderfall der leeren Liste.
+--- solution
+```python
+class TemperaturWert:
+    def SummeAbHierGeben(self):
+        if self.nachfolger is None:                          # Rekursionsende (1 P)
+            return self.wert
+        return self.wert + self.nachfolger.SummeAbHierGeben()  # (2 P)
+
+class DatenListe:
+    def DurchschnittGeben(self):
+        if self.anfang is None:                              # Sonderfall (1 P)
+            return None
+        return self.anfang.SummeAbHierGeben() / self.LaengeGeben()  # (2 P)
+```
+Bei leerer Liste 0 zurückzugeben ist falsch: 0 °C ist ein echter Messwert (−1 P).
+:::
+
+::::exam title="1 c) Mit Kompositum und Trennung von Struktur und Daten (C2, C4)" points=4 kind=N
+Die Datenstruktur soll durch das Entwurfsmuster Kompositum und eine saubere Trennung von Struktur und Inhalt verbessert werden. Zeichne das neue Klassendiagramm. Attribute und Methoden dürfen fehlen.
+--- solution
+:::diagram classes
+class DATENLISTE @0,0 | | 
+abstract LISTENELEMENT @1.3,0 | | 
+class KNOTEN @0.85,1.15 | | 
+class ABSCHLUSS @1.85,1.15 | | 
+class TEMPERATURWERT @0,1.15 | wert; zeit | 
+assoc DATENLISTE -> LISTENELEMENT : anfang [1]
+inherit KNOTEN -> LISTENELEMENT
+inherit ABSCHLUSS -> LISTENELEMENT
+assoc KNOTEN -> LISTENELEMENT : nachfolger [1]
+assoc KNOTEN -> TEMPERATURWERT : daten [1]
+:::
+Abstraktes LISTENELEMENT mit KNOTEN und ABSCHLUSS (1 P), Nachfolger-Assoziation von KNOTEN zu LISTENELEMENT (1 P), Daten getrennt in TEMPERATURWERT (1 P), Multiplizitäten (1 P).
+::::
+
+::::exam title="1 d) Sequenzdiagramm (C4)" points=6 kind=N
+Die Liste aus c) enthält −1,2 °C und −1,4 °C. Zeichne das Sequenzdiagramm für `SummeGeben()` der DATENLISTE (die Liste fragt ihren ersten Knoten, jeder Knoten fragt seinen Wert und seinen Nachfolger).
+--- solution
+:::diagram seq
+actors: Station | dl: DATENLISTE | k1: KNOTEN | w1: TEMPERATURWERT | k2: KNOTEN | w2: TEMPERATURWERT | a: ABSCHLUSS
+Station -> dl: SummeGeben()
+dl -> k1: SummeGeben()
+k1 -> w1: WertGeben()
+w1 --> k1: -1,2
+k1 -> k2: SummeGeben()
+k2 -> w2: WertGeben()
+w2 --> k2: -1,4
+k2 -> a: SummeGeben()
+a --> k2: 0
+k2 --> k1: -1,4
+k1 --> dl: -2,6
+dl --> Station: -2,6
+:::
+Akteur als Strichmännchen (1 P), alle Lebenslinien einschließlich Knoten, Werten und Abschluss (1 P), Aufrufe in richtiger Reihenfolge (2 P), Rückgaben gestrichelt mit Werten (2 P).
+::::
+
+:::exam title="1 e) Ein Drucksensor kommt dazu (A9, E3)" points=5 kind=N
+Die Station bekommt einen Luftdrucksensor (ganzzahlige Werte in hPa). Druckwerte sollen in derselben Liste gespeichert werden. Beschreibe die nötigen Änderungen am Klassendiagramm und erkläre, wie die Durchschnittstemperatur weiterhin richtig berechnet wird.
+--- solution
+Eine abstrakte Klasse MESSWERT (Attribut `zeit`) wird eingeführt; TEMPERATURWERT (wert in °C) und DRUCKWERT (wert in hPa) erben davon; KNOTEN verweist auf MESSWERT statt auf TEMPERATURWERT (3 P). Die Durchschnittstemperatur darf nur Temperaturwerte berücksichtigen: Jeder Messwert beantwortet z. B. `IstTemperatur()`; Summe und Anzahl werden nur für Temperaturwerte gebildet; gibt es keine, ist das Ergebnis `nichts` (2 P). Würde man einfach alle Werte mitteln, ergäbe sich ein sinnloser Wert um 500.
+:::
+
+## [exam] Anwendungsaufgabe 2: Messenger-Protokoll
+
+Eine Messenger-App protokolliert die Nachrichten eines Chats in einer Liste mit dem Kompositum (LOG, LISTENELEMENT, KNOTEN, ABSCHLUSS). Es gibt Text-, Bild- und Sprachnachrichten; alle haben einen Absender und einen Zeitpunkt. Neue Nachrichten werden **vorne** eingefügt. Weil der Speicher begrenzt ist, sollen nur die 50 neuesten Nachrichten erhalten bleiben.
+
+:::exam title="2 a) Klassendiagramm (C4, A9)" points=4 kind=N
+Zeichne das Klassendiagramm mit allen genannten Klassen, Vererbungen und Multiplizitäten.
+--- solution
+LOG —anfang [1]→ LISTENELEMENT {abstract}; KNOTEN und ABSCHLUSS erben von LISTENELEMENT; KNOTEN —nachfolger [1]→ LISTENELEMENT; KNOTEN —daten [1]→ NACHRICHT {abstract} (absender, zeit); TEXTNACHRICHT (text), BILDNACHRICHT (bild), SPRACHNACHRICHT (dauer) erben von NACHRICHT. Je 1 P für Kompositum, Trennung, Nachrichten-Vererbung, Multiplizitäten.
+:::
+
+:::exam title="2 b) Objektdiagramm (C4)" points=3 kind=N
+Zeichne das Objektdiagramm, nachdem zuerst eine Textnachricht „Hallo“ von Ida und dann eine Sprachnachricht von Ben (12 s) eingefügt wurden.
+--- solution
+`log: LOG` → `k1: KNOTEN` → `k2: KNOTEN` → `a: ABSCHLUSS`; k1 verwaltet `s: SPRACHNACHRICHT` (absender = "Ben", dauer = 12), k2 verwaltet `t: TEXTNACHRICHT` (absender = "Ida", text = "Hallo") (2 P). Die neueste steht vorne; die abstrakten Klassen erscheinen nicht als Objekte, Zeichenketten in Anführungszeichen (1 P).
+:::
+
+:::exam title="2 c) Einfügen und kürzen (C3, C4)" points=4 kind=S
+Gib in Pseudocode `Einfügen(n)` in LOG und `RestLöschen(i)` in KNOTEN und ABSCHLUSS an. `log.anfang.RestLöschen(50)` soll alles nach der 50. Nachricht abschneiden.
+--- solution
+```pseudo
+// LOG
+methode Einfügen(n)
+  anfang = neu KNOTEN(n, anfang)
+endemethode
+
+// KNOTEN
+methode RestLöschen(i)
+  falls i <= 1 dann
+    nachfolger = neu ABSCHLUSS()
+  sonst
+    nachfolger.RestLöschen(i - 1)
+  endefalls
+endemethode
+
+// ABSCHLUSS
+methode RestLöschen(i)
+  // nichts tun: es gibt weniger als i Nachrichten
+endemethode
+```
+Einfügen (1 P), Abbruch bei i ≤ 1 mit neuem Abschluss (1 P), Weitergabe mit i − 1 (1 P), Abschluss (1 P).
+:::
+
+:::exam title="2 d) Welche Methode ist rekursiv? (B1)" points=2 kind=N
+Gib an, welche der Methoden aus c) rekursiv ist, und begründe.
+--- solution
+`RestLöschen` in KNOTEN: Sie ruft dieselbe Methode beim Nachfolger auf, mit einem kleineren Parameter, bis i ≤ 1 oder der Abschluss erreicht ist (1 P). `Einfügen` arbeitet ohne Durchlaufen der Liste, weil vorne eingefügt wird, und ist nicht rekursiv (1 P).
+:::
+
+## [exam] Anwendungsaufgabe 3: Reiseverbindung
+
+Ein Reiseportal speichert eine Verbindung als Liste ihrer Abschnitte (Kompositum mit VERBINDUNG, KNOTEN, ABSCHLUSS). Ein Abschnitt hat Start, Ziel und Dauer in Minuten. Beispiel: Zug Augsburg → MUC (45 min), Flug MUC → DXB (360 min), Flug DXB → HKG (480 min).
+
+:::exam title="3 a) Objektdiagramm (C4)" points=3 kind=N
+Zeichne das Objektdiagramm für die Verbindung MUC → DXB → HKG (nur die beiden Flüge).
+--- solution
+`v: VERBINDUNG` —anfang→ `k1: KNOTEN` —nachfolger→ `k2: KNOTEN` —nachfolger→ `a: ABSCHLUSS`; k1 —daten→ `f1: FLUG` (start = "MUC", ziel = "DXB", dauer = 360), k2 —daten→ `f2: FLUG` (start = "DXB", ziel = "HKG", dauer = 480). Objekte (1 P), Referenzen als Pfeile (1 P), Zeichenketten in Anführungszeichen (1 P).
+:::
+
+::::exam title="3 b) Sequenzdiagramm für ZielGeben (C4)" points=4 kind=N
+`ZielGeben()` der VERBINDUNG liefert das Ziel des letzten Abschnitts. Im KNOTEN: `z = nachfolger.ZielGeben()`; ist `z` gleich `nichts`, gibt der Knoten das Ziel seiner Daten zurück, sonst `z`. Der ABSCHLUSS gibt `nichts` zurück. Zeichne das Sequenzdiagramm für die Verbindung aus a).
+--- solution
+:::diagram seq
+actors: Reisende | v: VERBINDUNG | k1: KNOTEN | k2: KNOTEN | a: ABSCHLUSS | f2: FLUG
+Reisende -> v: ZielGeben()
+v -> k1: ZielGeben()
+k1 -> k2: ZielGeben()
+k2 -> a: ZielGeben()
+a --> k2: nichts
+k2 -> f2: ZielGeben()
+f2 --> k2: "HKG"
+k2 --> k1: "HKG"
+k1 --> v: "HKG"
+v --> Reisende: "HKG"
+:::
+Akteur als Strichmännchen, alle Lebenslinien (1 P), rekursive Aufrufe bis zum Abschluss (1 P), Rückgabe `nichts` und Aufruf an f2 (1 P), Rückgaben mit Wert (1 P).
+::::
+
+:::exam title="3 c) Flüge und Zugfahrten (A9, E3)" points=3 kind=N
+Das Portal soll auch Zugfahrten speichern. Modelliere die Daten so, dass die Liste nicht geändert werden muss.
+--- solution
+Abstrakte Klasse REISEABSCHNITT (start, ziel, dauer; ZielGeben(), DauerGeben()) (1 P); FLUG (z. B. flugnummer) und ZUGFAHRT (z. B. zugnummer) erben davon (1 P); KNOTEN —daten→ REISEABSCHNITT, die Listenklassen bleiben unverändert (Trennung von Struktur und Daten) (1 P).
+:::
+
+:::exam title="3 d) Gesamtdauer (B1, C4)" points=5 kind=P
+Implementiere in Python `GesamtdauerGeben()` rekursiv in KNOTEN und ABSCHLUSS und zusätzlich `GesamtdauerGebenEnd(bisher)` endrekursiv mit Akkumulator.
+--- solution
+```python
+class Abschluss:
+    def GesamtdauerGeben(self):
+        return 0                                              # (1 P)
+    def GesamtdauerGebenEnd(self, bisher):
+        return bisher                                         # (1 P)
+
+class Knoten:
+    def GesamtdauerGeben(self):
+        return self.daten.DauerGeben() + self.nachfolger.GesamtdauerGeben()             # (1 P)
+    def GesamtdauerGebenEnd(self, bisher):
+        return self.nachfolger.GesamtdauerGebenEnd(bisher + self.daten.DauerGeben())    # (2 P)
+```
+Start in VERBINDUNG: `self.anfang.GesamtdauerGebenEnd(0)`.
+:::
+
+## [exam] Anwendungsaufgabe 4: Welche Struktur passt?
+
+:::exam title="Sechs Situationen (C1, C5, D1)" points=6 kind=N
+Entscheide jeweils begründet, ob ein Feld, eine Warteschlange, ein Stapel oder ein geordneter Binärbaum passt: (i) die feste Startreihenfolge der 30 Läuferinnen eines Ski-Weltcups; (ii) Druckaufträge in einem Schulnetz; (iii) die Rückgängig-Funktion eines Texteditors; (iv) ein Telefonbuch mit 50 000 Einträgen, in dem schnell gesucht wird; (v) die Spiele eines K.-o.-Turniers, bei dem die Sieger in der Reihenfolge ihres Weiterkommens erneut antreten; (vi) die Zwischenergebnisse beim Auswerten eines Rechenterms in UPN.
+--- solution
+Je 1 P: (i) Feld, feste Anzahl und direkter Zugriff über die Startnummer; (ii) Warteschlange, wer zuerst druckt, kommt zuerst dran (FIFO); (iii) Stapel, die letzte Änderung wird zuerst rückgängig gemacht (LIFO); (iv) geordneter Binärbaum, Suche mit etwa 16 statt bis zu 50 000 Vergleichen; (v) Warteschlange, die Sieger stellen sich hinten an; (vi) Stapel, jeder Operator nimmt die zwei zuletzt abgelegten Werte.
+:::
+
+## [exam] Anwendungsaufgabe 5: Pseudocode analysieren
+
+:::exam title="Eine fehlerhafte Tiefensuche (B3)" points=4 kind=N
+Ein Schüler hat für einen Graphen mit Adjazenzmatrix diese Tiefensuche geschrieben:
+```pseudo
+methode Tiefensuche(k)
+  Konsolenausgabe(bezeichnung[k])
+  für jedes j von 0 bis anzahl - 1
+    falls matrix[k][j] > 0 dann
+      Tiefensuche(j)
+    endefalls
+  endefür
+endemethode
+```
+Beschreibe, was bei einem ungerichteten Graphen mit der Kante A–B passiert, und korrigiere die Methode.
+--- solution
+Ohne Markierung ruft A die Suche für B auf und B wieder für A, endlos, bis der Aufrufstapel überläuft (2 P). Korrektur: ein Feld `besucht`; am Anfang `besucht[k] = wahr`; rekursiver Aufruf nur, `falls matrix[k][j] > 0 und nicht besucht[j]`; eine Startmethode setzt vorher alle Einträge von `besucht` auf falsch (2 P).
+:::
+
+## [exam] Anwendungsaufgabe 6: Zwei Versionen bewerten
+
+:::exam title="Mit oder ohne Ende-Referenz? (C1, C3)" points=4 kind=N
+Version 1 einer Warteschlange speichert `anfang` und `ende` und fügt hinten ohne Durchlaufen ein. Version 2 speichert nur `anfang` und fügt rekursiv hinten ein. Vergleiche die beiden Versionen hinsichtlich Laufzeit, Fehleranfälligkeit und Lesbarkeit und nimm Stellung.
+--- solution
+Laufzeit: Version 1 fügt in einem Schritt ein, Version 2 braucht so viele Aufrufe wie Elemente (1 P). Fehleranfälligkeit: Version 1 muss `ende` bei jedem Einfügen und Entfernen richtig nachführen, besonders in den Sonderfällen „leer“ und „ein Element“; Version 2 hat keine zweite Referenz, die inkonsistent werden kann (1 P). Lesbarkeit: Version 2 ist mit dem Kompositum kürzer und ohne Sonderfälle (1 P). Urteil: Bei kurzen Listen wie einem Wartezimmer ist Version 2 vorzuziehen, bei sehr langen Listen mit vielen Einfügungen Version 1 (1 P).
+:::
+
+## [python] Zu den Anwendungsaufgaben
+
+:::exercise id=f2-wetter title="Wetterstation: Durchschnitt ohne Kompositum (Anwendungsaufgabe 1 b)" level=2
+Die Struktur aus Anlage 1 (ohne Kompositum, Listenende `None`). `LaengeGeben` ist vorgegeben. Ergänze `SummeAbHierGeben()` in `TemperaturWert` (rekursiv) und `DurchschnittGeben()` in `DatenListe`, die bei leerer Liste `None` zurückgibt.
+--- starter
+class TemperaturWert:
+    def __init__(self, zeitNeu, wertNeu):
+        self.zeit = zeitNeu
+        self.wert = wertNeu
+        self.nachfolger = None
+
+    def WertGeben(self):
+        return self.wert
+
+    def LaengeAbHierGeben(self):
+        if self.nachfolger is None:
+            return 1
+        return 1 + self.nachfolger.LaengeAbHierGeben()
+
+    def SummeAbHierGeben(self):
+        pass
+
+
+class DatenListe:
+    def __init__(self):
+        self.anfang = None
+        self.ende = None
+
+    def HintenEinfuegen(self, t):
+        if self.anfang is None:
+            self.anfang = t
+        else:
+            self.ende.nachfolger = t
+        self.ende = t
+
+    def LaengeGeben(self):
+        if self.anfang is None:
+            return 0
+        return self.anfang.LaengeAbHierGeben()
+
+    def DurchschnittGeben(self):
+        pass
+
+
+l = DatenListe()
+for z, w in [(1, 2.2), (2, 2.1), (3, 2.0)]:
+    l.HintenEinfuegen(TemperaturWert(z, w))
+print(l.DurchschnittGeben())
+--- solution
+class TemperaturWert:
+    def __init__(self, zeitNeu, wertNeu):
+        self.zeit = zeitNeu
+        self.wert = wertNeu
+        self.nachfolger = None
+
+    def WertGeben(self):
+        return self.wert
+
+    def LaengeAbHierGeben(self):
+        if self.nachfolger is None:
+            return 1
+        return 1 + self.nachfolger.LaengeAbHierGeben()
+
+    def SummeAbHierGeben(self):
+        if self.nachfolger is None:
+            return self.wert
+        return self.wert + self.nachfolger.SummeAbHierGeben()
+
+
+class DatenListe:
+    def __init__(self):
+        self.anfang = None
+        self.ende = None
+
+    def HintenEinfuegen(self, t):
+        if self.anfang is None:
+            self.anfang = t
+        else:
+            self.ende.nachfolger = t
+        self.ende = t
+
+    def LaengeGeben(self):
+        if self.anfang is None:
+            return 0
+        return self.anfang.LaengeAbHierGeben()
+
+    def DurchschnittGeben(self):
+        if self.anfang is None:
+            return None
+        return self.anfang.SummeAbHierGeben() / self.LaengeGeben()
+
+
+l = DatenListe()
+for z, w in [(1, 2.2), (2, 2.1), (3, 2.0)]:
+    l.HintenEinfuegen(TemperaturWert(z, w))
+print(l.DurchschnittGeben())
+--- tests
+import math
+
+def liste(*werte):
+    l = DatenListe()
+    for i, w in enumerate(werte):
+        l.HintenEinfuegen(TemperaturWert(i, w))
+    return l
+
+@test("Anlage 2: 2,2 / 2,1 / 2,0 → Durchschnitt 2,1")
+def _():
+    ok(math.isclose(liste(2.2, 2.1, 2.0).DurchschnittGeben(), 2.1), "Durchschnitt")
+    ok(math.isclose(liste(2.2, 2.1, 2.0).anfang.SummeAbHierGeben(), 6.3), "Summe ab dem ersten Wert")
+
+@test("Negative Werte und ein einzelner Wert")
+def _():
+    ok(math.isclose(liste(-1.2, -1.4).DurchschnittGeben(), -1.3), "−1,2 und −1,4")
+    ok(math.isclose(liste(5.0).DurchschnittGeben(), 5.0), "ein Wert")
+
+@test("Leere Liste: None (nicht 0, keine Division durch 0)")
+def _():
+    eq(DatenListe().DurchschnittGeben(), None, "leere Liste")
+
+@test("SummeAbHierGeben ist rekursiv")
+def _():
+    l = liste(1.0, 2.0, 3.0, 4.0)
+    r, rec = recursive(l.anfang.SummeAbHierGeben)
+    ok(rec, "SummeAbHierGeben soll sich über den Nachfolger rekursiv aufrufen")
+--- hint
+Wie `LaengeAbHierGeben`: Hat der Wert keinen Nachfolger, ist die Summe sein eigener Wert, sonst eigener Wert plus Summe ab dem Nachfolger.
+--- hint
+Erst prüfen, ob `anfang` `None` ist, sonst teilt man durch 0.
+--- explain
+Ohne Kompositum muss jede rekursive Methode selbst prüfen, ob ein Nachfolger existiert, und die Liste muss den leeren Fall gesondert behandeln. Genau diese Prüfungen spart das Kompositum (Teilaufgabe c).
+:::
+
+
+:::exercise id=f2-messenger title="Messenger: auf die neuesten Nachrichten kürzen (Anwendungsaufgabe 2 c)" level=2
+Neue Nachrichten werden **vorne** eingefügt. `AufNeuesteKuerzen(anzahl)` behält nur die `anzahl` neuesten. Ergänze `Log.Einfuegen(n)` und `LKnoten.RestLoeschen(i)`: Der Knoten an Position `i` (gezählt ab 1) bekommt einen neuen `LAbschluss` als Nachfolger.
+--- starter
+from abc import ABC, abstractmethod
+
+
+class Nachricht(ABC):
+    def __init__(self, absenderNeu):
+        self.absender = absenderNeu
+
+
+class Textnachricht(Nachricht):
+    def __init__(self, absenderNeu, textNeu):
+        super().__init__(absenderNeu)
+        self.text = textNeu
+
+
+class LAbschluss:
+    def LaengeGeben(self):
+        return 0
+
+    def RestLoeschen(self, i):
+        pass
+
+
+class LKnoten:
+    def __init__(self, datenNeu, nachfolgerNeu):
+        self.daten = datenNeu
+        self.nachfolger = nachfolgerNeu
+
+    def LaengeGeben(self):
+        return 1 + self.nachfolger.LaengeGeben()
+
+    def RestLoeschen(self, i):
+        pass
+
+
+class Log:
+    def __init__(self):
+        self.anfang = LAbschluss()
+
+    def Einfuegen(self, n):
+        pass
+
+    def LaengeGeben(self):
+        return self.anfang.LaengeGeben()
+
+    def AufNeuesteKuerzen(self, anzahl):
+        if anzahl <= 0:
+            self.anfang = LAbschluss()
+        else:
+            self.anfang.RestLoeschen(anzahl)
+
+
+log = Log()
+for k in range(60):
+    log.Einfuegen(Textnachricht("Ida", "Nachricht %d" % k))
+log.AufNeuesteKuerzen(50)
+print(log.LaengeGeben(), log.anfang.daten.text)
+--- solution
+from abc import ABC, abstractmethod
+
+
+class Nachricht(ABC):
+    def __init__(self, absenderNeu):
+        self.absender = absenderNeu
+
+
+class Textnachricht(Nachricht):
+    def __init__(self, absenderNeu, textNeu):
+        super().__init__(absenderNeu)
+        self.text = textNeu
+
+
+class LAbschluss:
+    def LaengeGeben(self):
+        return 0
+
+    def RestLoeschen(self, i):
+        pass
+
+
+class LKnoten:
+    def __init__(self, datenNeu, nachfolgerNeu):
+        self.daten = datenNeu
+        self.nachfolger = nachfolgerNeu
+
+    def LaengeGeben(self):
+        return 1 + self.nachfolger.LaengeGeben()
+
+    def RestLoeschen(self, i):
+        if i <= 1:
+            self.nachfolger = LAbschluss()
+        else:
+            self.nachfolger.RestLoeschen(i - 1)
+
+
+class Log:
+    def __init__(self):
+        self.anfang = LAbschluss()
+
+    def Einfuegen(self, n):
+        self.anfang = LKnoten(n, self.anfang)
+
+    def LaengeGeben(self):
+        return self.anfang.LaengeGeben()
+
+    def AufNeuesteKuerzen(self, anzahl):
+        if anzahl <= 0:
+            self.anfang = LAbschluss()
+        else:
+            self.anfang.RestLoeschen(anzahl)
+
+
+log = Log()
+for k in range(60):
+    log.Einfuegen(Textnachricht("Ida", "Nachricht %d" % k))
+log.AufNeuesteKuerzen(50)
+print(log.LaengeGeben(), log.anfang.daten.text)
+--- tests
+def log(n):
+    l = Log()
+    for k in range(n):
+        l.Einfuegen(Textnachricht("A", "N%d" % k))
+    return l
+
+def texte(l):
+    out = []
+    e = l.anfang
+    while isinstance(e, LKnoten):
+        out.append(e.daten.text)
+        e = e.nachfolger
+    return out
+
+@test("Einfügen vorne: die neueste Nachricht steht am Anfang")
+def _():
+    eq(texte(log(3)), ["N2", "N1", "N0"], "Reihenfolge")
+
+@test("Auf die neuesten 50 kürzen")
+def _():
+    l = log(60)
+    l.AufNeuesteKuerzen(50)
+    eq(l.LaengeGeben(), 50, "Länge nach dem Kürzen")
+    eq(texte(l)[0], "N59", "neueste bleibt")
+    eq(texte(l)[-1], "N10", "älteste übrige")
+
+@test("Weniger Nachrichten als die Grenze: nichts passiert; Grenze 1")
+def _():
+    l = log(5)
+    l.AufNeuesteKuerzen(50)
+    eq(l.LaengeGeben(), 5, "fünf bleiben")
+    l.AufNeuesteKuerzen(1)
+    eq(texte(l), ["N4"], "nur die neueste")
+    ok(isinstance(l.anfang.nachfolger, LAbschluss), "danach muss ein Abschluss folgen")
+--- hint
+`Einfuegen`: `self.anfang = LKnoten(n, self.anfang)`.
+--- hint
+`RestLoeschen(i)`: Bei `i <= 1` ist dieser Knoten der letzte, der bleibt: `self.nachfolger = LAbschluss()`. Sonst an den Nachfolger mit `i - 1` weitergeben. Der Abschluss tut nichts (es gibt weniger Nachrichten als die Grenze).
+--- explain
+Der Zähler `i` wird bei jedem Schritt um 1 kleiner; so weiß jeder Knoten, ob er der letzte ist, der bleibt. Die abgeschnittenen Knoten sind danach nicht mehr erreichbar und werden von Python automatisch freigegeben.
+:::
+
+
+:::exercise id=f2-reise title="Reiseverbindung: Gesamtdauer rekursiv und endrekursiv (Anwendungsaufgabe 3 d)" level=2
+Ergänze in `Knoten` und `Abschluss` die Methoden `GesamtdauerGeben()` (rekursiv) und `GesamtdauerGebenEnd(bisher)` (endrekursiv mit Akkumulator).
+--- starter
+from abc import ABC, abstractmethod
+
+
+class Reiseabschnitt(ABC):
+    def __init__(self, startNeu, zielNeu, dauerNeu):
+        self.start = startNeu
+        self.ziel = zielNeu
+        self.dauer = dauerNeu
+
+    def ZielGeben(self):
+        return self.ziel
+
+    def DauerGeben(self):
+        return self.dauer
+
+
+class Flug(Reiseabschnitt):
+    pass
+
+
+class Zugfahrt(Reiseabschnitt):
+    pass
+
+
+class Abschluss:
+    def HintenEinfuegen(self, a):
+        return Knoten(a, self)
+
+    def GesamtdauerGeben(self):
+        pass
+
+    def GesamtdauerGebenEnd(self, bisher):
+        pass
+
+
+class Knoten:
+    def __init__(self, datenNeu, nachfolgerNeu):
+        self.daten = datenNeu
+        self.nachfolger = nachfolgerNeu
+
+    def HintenEinfuegen(self, a):
+        self.nachfolger = self.nachfolger.HintenEinfuegen(a)
+        return self
+
+    def GesamtdauerGeben(self):
+        pass
+
+    def GesamtdauerGebenEnd(self, bisher):
+        pass
+
+
+class Verbindung:
+    def __init__(self):
+        self.anfang = Abschluss()
+
+    def HintenEinfuegen(self, a):
+        self.anfang = self.anfang.HintenEinfuegen(a)
+
+    def GesamtdauerGeben(self):
+        return self.anfang.GesamtdauerGeben()
+
+    def GesamtdauerGebenEnd(self):
+        return self.anfang.GesamtdauerGebenEnd(0)
+
+
+v = Verbindung()
+v.HintenEinfuegen(Zugfahrt("Augsburg", "MUC", 45))
+v.HintenEinfuegen(Flug("MUC", "DXB", 360))
+v.HintenEinfuegen(Flug("DXB", "HKG", 480))
+print(v.GesamtdauerGeben(), v.GesamtdauerGebenEnd())
+--- solution
+from abc import ABC, abstractmethod
+
+
+class Reiseabschnitt(ABC):
+    def __init__(self, startNeu, zielNeu, dauerNeu):
+        self.start = startNeu
+        self.ziel = zielNeu
+        self.dauer = dauerNeu
+
+    def ZielGeben(self):
+        return self.ziel
+
+    def DauerGeben(self):
+        return self.dauer
+
+
+class Flug(Reiseabschnitt):
+    pass
+
+
+class Zugfahrt(Reiseabschnitt):
+    pass
+
+
+class Abschluss:
+    def HintenEinfuegen(self, a):
+        return Knoten(a, self)
+
+    def GesamtdauerGeben(self):
+        return 0
+
+    def GesamtdauerGebenEnd(self, bisher):
+        return bisher
+
+
+class Knoten:
+    def __init__(self, datenNeu, nachfolgerNeu):
+        self.daten = datenNeu
+        self.nachfolger = nachfolgerNeu
+
+    def HintenEinfuegen(self, a):
+        self.nachfolger = self.nachfolger.HintenEinfuegen(a)
+        return self
+
+    def GesamtdauerGeben(self):
+        return self.daten.DauerGeben() + self.nachfolger.GesamtdauerGeben()
+
+    def GesamtdauerGebenEnd(self, bisher):
+        return self.nachfolger.GesamtdauerGebenEnd(bisher + self.daten.DauerGeben())
+
+
+class Verbindung:
+    def __init__(self):
+        self.anfang = Abschluss()
+
+    def HintenEinfuegen(self, a):
+        self.anfang = self.anfang.HintenEinfuegen(a)
+
+    def GesamtdauerGeben(self):
+        return self.anfang.GesamtdauerGeben()
+
+    def GesamtdauerGebenEnd(self):
+        return self.anfang.GesamtdauerGebenEnd(0)
+
+
+v = Verbindung()
+v.HintenEinfuegen(Zugfahrt("Augsburg", "MUC", 45))
+v.HintenEinfuegen(Flug("MUC", "DXB", 360))
+v.HintenEinfuegen(Flug("DXB", "HKG", 480))
+print(v.GesamtdauerGeben(), v.GesamtdauerGebenEnd())
+--- tests
+import ast
+
+def verbindung(*dauern):
+    v = Verbindung()
+    for i, d in enumerate(dauern):
+        v.HintenEinfuegen(Flug("S%d" % i, "Z%d" % i, d))
+    return v
+
+@test("Gesamtdauer: 45 + 360 + 480 = 885 Minuten")
+def _():
+    v = Verbindung()
+    v.HintenEinfuegen(Zugfahrt("Augsburg", "MUC", 45))
+    v.HintenEinfuegen(Flug("MUC", "DXB", 360))
+    v.HintenEinfuegen(Flug("DXB", "HKG", 480))
+    eq(v.GesamtdauerGeben(), 885, "GesamtdauerGeben")
+    eq(v.GesamtdauerGebenEnd(), 885, "GesamtdauerGebenEnd")
+
+@test("Leere Verbindung und ein Abschnitt")
+def _():
+    eq(Verbindung().GesamtdauerGeben(), 0, "leer, rekursiv")
+    eq(Verbindung().GesamtdauerGebenEnd(), 0, "leer, endrekursiv")
+    eq(verbindung(90).GesamtdauerGebenEnd(), 90, "ein Flug")
+
+@test("GesamtdauerGebenEnd ist endrekursiv")
+def _():
+    tree = ast.parse(SOURCE)
+    for cls in [c for c in ast.walk(tree) if isinstance(c, ast.ClassDef) and c.name == "Knoten"]:
+        fn = [f for f in cls.body if isinstance(f, ast.FunctionDef) and f.name == "GesamtdauerGebenEnd"][0]
+        rets = [r for r in ast.walk(fn) if isinstance(r, ast.Return)]
+        ok(rets and all(isinstance(r.value, ast.Call) and getattr(r.value.func, "attr", "") == "GesamtdauerGebenEnd" for r in rets),
+           "Im Knoten muss der rekursive Aufruf direkt hinter return stehen; die Dauer wird vorher in 'bisher' addiert")
+--- hint
+Rekursiv: eigene Dauer plus Gesamtdauer des Rests; der Abschluss liefert 0.
+--- hint
+Endrekursiv: `return self.nachfolger.GesamtdauerGebenEnd(bisher + self.daten.DauerGeben())`; der Abschluss gibt `bisher` zurück.
+--- explain
+In `GesamtdauerGeben` wird nach der Rückkehr noch addiert; in `GesamtdauerGebenEnd` ist die Rechnung schon erledigt, wenn der rekursive Aufruf passiert, und das Ergebnis wird unverändert durchgereicht.
+:::
+
